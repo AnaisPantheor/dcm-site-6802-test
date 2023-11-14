@@ -14,22 +14,35 @@ set -euo pipefail
 ## I don't think we need to check out $CIRCLE_BRANCH ?
 # git checkout "${CIRCLE_BRANCH}"
 
-# copy our script so it's available to run after we change branches
+# copy our script, so it's available to run after we change branches
 cp devops/scripts/apply_drupal10_composer_changes.php /tmp
 cp devops/scripts/decoupledpatch.sh /tmp/decoupledpatch.sh
 cp devops/files/decoupledREADME.md /tmp/decoupledREADME.md
 
-# add the upstream repos as remotes - we need the 'public' upstream because d10 is based on it
+# add the upstream repos as remotes, deleting first if they already exist to ensure up-to-date URLs - we need the 'public' upstream because d10 is based on it
+if git remote | grep -q public; then
+  git remote remove public;
+fi
 git remote add public "$UPSTREAM_REPO_REMOTE_URL"
 git fetch public
 
+if git remote | grep -q drupal-10-start; then
+  git remote remove drupal-10-start;
+fi
 git remote add drupal-10-start "$DRUPAL_10_REPO_REMOTE_URL"
 git fetch drupal-10-start
 
 # the D10 'start state' upstream uses pantheon-upstreams/drupal-composer-managed as a starting point
+# delete branch if it exists already to ensure branch is clean
+if git branch | grep -q public; then
+  git branch -D public;
+fi
 git checkout -b public --track public/main
 
 # but let's create a new branch to work on
+if git branch | grep -q drupal-10; then
+  git branch -D drupal-10;
+fi
 git checkout -b drupal-10
 
 # run a php script to update to the drupal 10 start state
