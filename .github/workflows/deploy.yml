@@ -1,0 +1,13 @@
+  on:
+    push:
+      branches:
+        - release
+  jobs:
+    deploy-to-main:
+      name: Deploy to Main
+      runs-on: ubuntu-latest
+      steps:
+        - name: Checkout
+          uses: actions/checkout@v3
+        - name: Run Deploy Script
+          run: bash ./devops/deploy-d10-start-state.sh
