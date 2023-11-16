@@ -2,6 +2,7 @@
     push:
       branches:
         - release
+    workflow_dispatch:
   jobs:
     deploy-to-main:
       name: Deploy to Main
