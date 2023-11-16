@@ -10,9 +10,5 @@
       steps:
         - name: Checkout
           uses: actions/checkout@v3
-        - name: temptest
-          run: |
-            pwd
-            ls
         - name: Run Deploy Script
-          run: bash ./devops/deploy-d10-start-state.sh
+          run: bash ./devops/scripts/deploy-d10-start-state.sh
