@@ -46,12 +46,24 @@ if git branch | grep -q drupal-10; then
 fi
 git checkout -b drupal-10
 
+#@todo REMOVE ME
+echo "checkout"
+
 # run a php script to update to the drupal 10 start state
 # put ^10 in the relevant places in composer.json
 php /tmp/apply_drupal10_composer_changes.php
 
+#@todo REMOVE ME
+echo "passed PHP"
+
 # apply transformations coded into our pre-update-cmd script
 composer run-script pre-update-cmd
+
+#@todo REMOVE ME
+echo "passed composer"
+
+git config user.email "bot@getpantheon.com"
+git config user.name "Pantheon Automation"
 
 # commit the changes
 git commit -am "Create new sites with Drupal 10" --author='Pantheon Automation <bot@getpantheon.com>'
