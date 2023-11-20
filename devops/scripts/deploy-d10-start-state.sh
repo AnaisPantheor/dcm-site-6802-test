@@ -7,9 +7,9 @@ ssh -T git@github.com
 
 # @TODO -- MOVE BACK TO PANTHEON UPSTREAMS
 #export UPSTREAM_REPO_REMOTE_URL="git@github.com:pantheon-upstreams/drupal-composer-managed.git"
-export UPSTREAM_REPO_REMOTE_URL="git@github.com:rwagner00/rw-public-drupal-composer-managed.git"
+export UPSTREAM_REPO_REMOTE_URL="https://x-access-token:$API_TOKEN_GITHUB@rwagner00/rw-public-drupal-composer-managed.git"
 #export DRUPAL_10_REPO_REMOTE_URL="git@github.com:pantheon-upstreams/drupal-10-composer-managed.git"
-export DRUPAL_10_REPO_REMOTE_URL="git@github.com:rwagner00/rw-public-drupal-10-composer-managed.git"
+export DRUPAL_10_REPO_REMOTE_URL="https://x-access-token:$API_TOKEN_GITHUB@rwagner00/rw-public-drupal-10-composer-managed.git"
 
 # Fail fast on any future errors.
 set -euo pipefail
