@@ -5,11 +5,8 @@
 # Check github authentication; ignore status code 1 returned from this command
 ssh -T git@github.com
 
-# @TODO -- MOVE BACK TO PANTHEON UPSTREAMS
-#export UPSTREAM_REPO_REMOTE_URL="git@github.com:pantheon-upstreams/drupal-composer-managed.git"
-export UPSTREAM_REPO_REMOTE_URL="git@github.com:rwagner00/rw-public-drupal-composer-managed.git"
-#export DRUPAL_10_REPO_REMOTE_URL="git@github.com:pantheon-upstreams/decoupled-drupal-10-composer-managed.git"
-export DRUPAL_10_REPO_REMOTE_URL="git@github.com:rwagner00/rw-public-decoupled-drupal-10-composer-managed.git"
+export UPSTREAM_REPO_REMOTE_URL="https://pantheon-upstreams:$API_TOKEN_GITHUB@github.com/pantheon-upstreams/drupal-composer-managed.git"
+export DRUPAL_10_REPO_REMOTE_URL="https://pantheon-upstreams:$API_TOKEN_GITHUB@github.com/pantheon-upstreams/decoupled-drupal-10-composer-managed.git"
 
 # Fail fast on any future errors.
 set -euo pipefail

@@ -1,14 +1,22 @@
   on:
     push:
       branches:
-        - release
+        - default
     workflow_dispatch:
   jobs:
-    deploy-to-main:
-      name: Deploy to Main
+    deploy-d10-to-main:
+      name: Deploy Drupal Composer Managed to Main
       runs-on: ubuntu-latest
       steps:
         - name: Checkout
           uses: actions/checkout@v3
         - name: Run Deploy Script
           run: bash ./devops/scripts/deploy-d10-start-state.sh
+    deploy-d10-decoupled-to-main:
+      name: Deploy Drupal 10 Decoupled to Main
+      runs-on: ubuntu-latest
+      steps:
+        - name: Checkout
+          uses: actions/checkout@v3
+        - name: Run Deploy Script
+          run: bash ./devops/scripts/deploy-d10-decoupled-start-state.sh
