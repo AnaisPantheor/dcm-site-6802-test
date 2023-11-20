@@ -7,9 +7,9 @@ ssh -T git@github.com
 
 # @TODO -- MOVE BACK TO PANTHEON UPSTREAMS
 #export UPSTREAM_REPO_REMOTE_URL="git@github.com:pantheon-upstreams/drupal-composer-managed.git"
-export UPSTREAM_REPO_REMOTE_URL="https://x-access-token:$API_TOKEN_GITHUB@github.com/rwagner00/rw-public-drupal-composer-managed.git"
+export UPSTREAM_REPO_REMOTE_URL="https://rwagner00:$API_TOKEN_GITHUB@github.com/rwagner00/rw-public-drupal-composer-managed.git"
 #export DRUPAL_10_REPO_REMOTE_URL="git@github.com:pantheon-upstreams/drupal-10-composer-managed.git"
-export DRUPAL_10_REPO_REMOTE_URL="https://x-access-token:$API_TOKEN_GITHUB@github.com/rwagner00/rw-public-drupal-10-composer-managed.git"
+export DRUPAL_10_REPO_REMOTE_URL="https://rwagner00:$API_TOKEN_GITHUB@github.com/rwagner00/rw-public-drupal-10-composer-managed.git"
 
 # Fail fast on any future errors.
 set -euo pipefail
@@ -46,21 +46,12 @@ if git branch | grep -q drupal-10; then
 fi
 git checkout -b drupal-10
 
-#@todo REMOVE ME
-echo "checkout"
-
 # run a php script to update to the drupal 10 start state
 # put ^10 in the relevant places in composer.json
 php /tmp/apply_drupal10_composer_changes.php
 
-#@todo REMOVE ME
-echo "passed PHP"
-
 # apply transformations coded into our pre-update-cmd script
 composer run-script pre-update-cmd
-
-#@todo REMOVE ME
-echo "passed composer"
 
 git config user.email "bot@getpantheon.com"
 git config user.name "Pantheon Automation"
