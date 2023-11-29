@@ -2,6 +2,9 @@
 
 # This script is pretty tailored to assuming it's running a fresh git clone.
 
+# The GITHUB_TOKEN is required for gh cli to work. In this case, we're just setting it to the previously set API_TOKEN_GITHUB secret, since GitHub won't actually let us use GITHUB_TOKEN as a secret.
+export GITHUB_TOKEN=$API_TOKEN_GITHUB
+
 # Check github authentication; ignore status code 1 returned from this command
 ssh -T git@github.com
 
