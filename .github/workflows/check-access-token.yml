@@ -1,0 +1,10 @@
+on:
+  push:
+    branches:
+      - default
+jobs:
+  check-access-token:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check access token expiration
+        run: bash ./devops/scripts/check-access-token-expiration.sh
