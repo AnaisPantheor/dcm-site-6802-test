@@ -8,38 +8,12 @@ export GITHUB_TOKEN=$API_TOKEN_GITHUB
 # Check github authentication; ignore status code 1 returned from this command
 ssh -T git@github.com
 
-token_expiration="2024-11-18" # This is an arbitrary date in the future that corresponds to the API_TOKEN_GITHUB expiration date.
-current_date=$(date +%Y-%m-%d)
-
-# Calculate the time to token expiration so we can display a message.
-if [[ "$OSTYPE" == "darwin"* ]]; then
-    # macOS
-    days_until_expiry=$(echo $(($(date -jf "%Y-%m-%d" "$token_expiration" +%s) - $(date +%s))) | awk '{print int($1/86400)}')
-else
-    # Linux and others
-    days_until_expiry=$(( ( $(date -d "$token_expiration" +%s) - $(date -d "$current_date" +%s) ) / 86400 ))
-fi
-
 # Check whoami.
 user=$(gh api /user | jq -r '"\(.name) (\(.login))"')
 echo "Logged in as $user using the \"Drupal Composer Managed\" fine-grained personal access token."
 
-if [[ $days_until_expiry -ge 30 ]]; then
-    # Display a notice that says how many days are left on the token.
-    echo "This token will expire in $days_until_expiry days."
-elif [[ $days_until_expiry -le 0 ]]; then
-    # Display an error if the token has already expired.
-    echo "ERROR: This token has expired."
-    exit 1
-else
-    # Display a notice that the token is going to expire within the month.
-    echo "WARNING: This token will expire in $days_until_expiry days."
-fi
-
-# Display a reminder to add token rotation to the upcoming sprint.
-if [[ $days_until_expiry -le 16 ]]; then
-    echo "Please make a plan to rotate the token in the next sprint."
-fi
+# Check the expiration date of the API_TOKEN_GITHUB secret.
+bash ./check-access-token-expiration.sh
 
 export UPSTREAM_REPO_REMOTE_URL="https://pantheon-upstreams:$API_TOKEN_GITHUB@github.com/pantheon-upstreams/drupal-composer-managed.git"
 export DRUPAL_10_REPO_REMOTE_URL="https://pantheon-upstreams:$API_TOKEN_GITHUB@github.com/pantheon-upstreams/decoupled-drupal-10-composer-managed.git"
