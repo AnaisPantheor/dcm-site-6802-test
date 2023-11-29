@@ -5,6 +5,10 @@
 # Check github authentication; ignore status code 1 returned from this command
 ssh -T git@github.com
 
+# Check whoami.
+user=$(gh api /user | jq -r '"\(.name) (\(.login))"')
+echo "Logged in as $user" 
+
 export UPSTREAM_REPO_REMOTE_URL="https://pantheon-upstreams:$API_TOKEN_GITHUB@github.com/pantheon-upstreams/drupal-composer-managed.git"
 export DRUPAL_10_REPO_REMOTE_URL="https://pantheon-upstreams:$API_TOKEN_GITHUB@github.com/pantheon-upstreams/drupal-10-composer-managed.git"
 
