@@ -22,7 +22,7 @@ fi
 
 # Check whoami.
 user=$(gh api /user | jq -r '"\(.name) (\(.login))"')
-echo "Logged in as $user using \"Drupal Composer Managed\" fine-grained personal access token."
+echo "Logged in as $user using the \"Drupal Composer Managed\" fine-grained personal access token."
 
 if [[ $days_until_expiry -ge 30 ]]; then
     # Display a notice that says how many days are left on the token.
