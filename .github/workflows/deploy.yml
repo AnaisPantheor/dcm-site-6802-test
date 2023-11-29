@@ -1,10 +1,12 @@
   on:
-    push:
+    pull_request:
+      types: [closed]
       branches:
         - default
     workflow_dispatch:
   jobs:
     deploy-d10-to-main:
+      if: github.event.pull_request.merged == true
       name: Deploy Drupal Composer Managed to Main
       runs-on: ubuntu-latest
       env:
@@ -15,6 +17,7 @@
         - name: Run Deploy Script
           run: bash ./devops/scripts/deploy-d10-start-state.sh
     deploy-d10-decoupled-to-main:
+      if: github.event.pull_request.merged == true
       name: Deploy Drupal 10 Decoupled to Main
       runs-on: ubuntu-latest
       env:
