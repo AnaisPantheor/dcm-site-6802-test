@@ -7,6 +7,8 @@
     deploy-d10-to-main:
       name: Deploy Drupal Composer Managed to Main
       runs-on: ubuntu-latest
+      env:
+        API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
       steps:
         - name: Checkout
           uses: actions/checkout@v3
@@ -15,6 +17,8 @@
     deploy-d10-decoupled-to-main:
       name: Deploy Drupal 10 Decoupled to Main
       runs-on: ubuntu-latest
+      env:
+        API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
       steps:
         - name: Checkout
           uses: actions/checkout@v3
