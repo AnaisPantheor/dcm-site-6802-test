@@ -10,10 +10,7 @@ ssh -T git@github.com
 
 # Check whoami.
 user=$(gh api /user | jq -r '"\(.name) (\(.login))"')
-echo "Logged in as $user using the \"Drupal Composer Managed\" fine-grained personal access token."
-
-# Check the expiration date of the API_TOKEN_GITHUB secret.
-bash ./check-access-token-expiration.sh
+echo "Logged in as $user using the \"Drupal Composer Managed\" legacy, non-expiring token."
 
 export UPSTREAM_REPO_REMOTE_URL="https://pantheon-upstreams:$API_TOKEN_GITHUB@github.com/pantheon-upstreams/drupal-composer-managed.git"
 export DRUPAL_10_REPO_REMOTE_URL="https://pantheon-upstreams:$API_TOKEN_GITHUB@github.com/pantheon-upstreams/decoupled-drupal-10-composer-managed.git"
