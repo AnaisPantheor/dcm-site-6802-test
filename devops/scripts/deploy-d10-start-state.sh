@@ -67,6 +67,9 @@ git config user.name "Pantheon Automation"
 # commit the changes
 git commit -am "Create new sites with Drupal 10" --author='Pantheon Automation <bot@getpantheon.com>'
 
+# Dry run the git push before we do it for real.
+git push --force drupal-10-start drupal-10:main --dry-run
+
 # We need to rewrite history on the D10 upstream to keep the commit SHAs the same,
 # so that newly created sites don't see the diverged commits from the D9 upstream as
 # updates it needs to apply
