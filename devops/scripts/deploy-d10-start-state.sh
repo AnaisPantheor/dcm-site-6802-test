@@ -19,7 +19,7 @@ echo "Logged in as $user_name ($user_login) using the \"Drupal Composer Managed\
 
 # Use the login in the URL
 export UPSTREAM_REPO_REMOTE_URL="https://${user_login}:${API_TOKEN_GITHUB}@github.com/pantheon-upstreams/drupal-composer-managed.git"
-export DRUPAL_10_REPO_REMOTE_URL="https://${user_login}:${API_TOKEN_GITHUB}@github.com/pantheon-upstreams/drupal-10-composer-managed.git"
+export DRUPAL_10_REPO_REMOTE_URL="https://${user_login}:${API_TOKEN_GITHUB}@github.com/jazzsequence/drupal-10-composer-managed.git"
 
 # Fail fast on any future errors.
 set -euo pipefail
@@ -82,3 +82,6 @@ git push --force drupal-10-start drupal-10:main --dry-run
 # so that newly created sites don't see the diverged commits from the D9 upstream as
 # updates it needs to apply
 git push --force drupal-10-start public:main
+
+# Delete the credentials file.
+rm ~/.git-credentials
