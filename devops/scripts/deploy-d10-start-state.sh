@@ -51,7 +51,7 @@ git fetch drupal-10-start
 
 # Dry run the git push before we do it for real.
 echo "Attempting a dry run of git push to drupal-10-start to make sure we have access..."
-git push drupal-10-start --dry-run 
+GIT_TRACE=1 GIT_CURL_VERBOSE=1 git push drupal-10-start --dry-run 
 
 # the D10 'start state' upstream uses pantheon-upstreams/drupal-composer-managed as a starting point
 # delete branch if it exists already to ensure branch is clean
