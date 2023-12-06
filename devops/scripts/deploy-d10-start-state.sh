@@ -48,6 +48,10 @@ fi
 git remote add drupal-10-start "$DRUPAL_10_REPO_REMOTE_URL"
 git fetch drupal-10-start
 
+# Dry run the git push before we do it for real.
+echo "Attempting a dry run of git push to drupal-10-start to make sure we have access..."
+git push drupal-10-start --dry-run 
+
 # the D10 'start state' upstream uses pantheon-upstreams/drupal-composer-managed as a starting point
 # delete branch if it exists already to ensure branch is clean
 if git branch | grep -q public; then
@@ -73,10 +77,6 @@ git config user.name "Pantheon Automation"
 
 # commit the changes
 git commit -am "Create new sites with Drupal 10" --author='Pantheon Automation <bot@getpantheon.com>'
-
-# Dry run the git push before we do it for real.
-echo "Attempting a dry run of git push to drupal-10-start..."
-git push --force drupal-10-start drupal-10:main --dry-run
 
 # We need to rewrite history on the D10 upstream to keep the commit SHAs the same,
 # so that newly created sites don't see the diverged commits from the D9 upstream as
