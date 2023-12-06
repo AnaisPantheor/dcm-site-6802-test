@@ -27,7 +27,7 @@ set -euo pipefail
 # Explicitly log in as the Pantheon Upstream user, rather than using the github-actions[bot].
 echo "Storing credentials for $user_login in ~/.git-credentials"
 git config --global credential.helper store
-echo "https://${API_TOKEN_GITHUB}:x-oauth-basic@github.com" > ~/.git-credentials
+echo "https://${user_login}:${API_TOKEN_GITHUB}@github.com" > ~/.git-credentials
 
 ## I don't think we need to check out $CIRCLE_BRANCH ?
 # git checkout "${CIRCLE_BRANCH}"
