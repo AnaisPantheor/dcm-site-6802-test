@@ -19,6 +19,7 @@ export DRUPAL_10_REPO_REMOTE_URL="https://pantheon-upstreams:$API_TOKEN_GITHUB@g
 set -euo pipefail
 
 # Explicitly log in as the Pantheon Upstream user, rather than using the github-actions[bot].
+echo "Storing credentials for $user_login in ~/.git-credentials"
 git config --global credential.helper store
 echo "https://${API_TOKEN_GITHUB}:x-oauth-basic@github.com" > ~/.git-credentials
 
@@ -68,6 +69,7 @@ git config user.name "Pantheon Automation"
 git commit -am "Create new sites with Drupal 10" --author='Pantheon Automation <bot@getpantheon.com>'
 
 # Dry run the git push before we do it for real.
+echo "Attempting a dry run of git push to drupal-10-start..."
 git push --force drupal-10-start drupal-10:main --dry-run
 
 # We need to rewrite history on the D10 upstream to keep the commit SHAs the same,
