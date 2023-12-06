@@ -8,12 +8,18 @@ export GITHUB_TOKEN=$API_TOKEN_GITHUB
 # Check github authentication; ignore status code 1 returned from this command
 ssh -T git@github.com
 
-# Check whoami.
-user=$(gh api /user | jq -r '"\(.name) (\(.login))"')
-echo "Logged in as $user using the \"Drupal Composer Managed\" legacy, non-expiring token."
+# Fetch user information using the GitHub API
+user_info=$(gh api /user)
 
-export UPSTREAM_REPO_REMOTE_URL="https://pantheon-upstreams:$API_TOKEN_GITHUB@github.com/pantheon-upstreams/drupal-composer-managed.git"
-export DRUPAL_10_REPO_REMOTE_URL="https://pantheon-upstreams:$API_TOKEN_GITHUB@github.com/pantheon-upstreams/decoupled-drupal-10-composer-managed.git"
+# Extract name and login
+user_name=$(echo "$user_info" | jq -r '.name')
+user_login=$(echo "$user_info" | jq -r '.login')
+
+echo "Logged in as $user_name ($user_login) using the \"Drupal Composer Managed\" legacy, non-expiring token."
+
+# Use the login in the URL
+export UPSTREAM_REPO_REMOTE_URL="https://${user_login}:${API_TOKEN_GITHUB}@github.com/pantheon-upstreams/drupal-composer-managed.git"
+export DRUPAL_10_REPO_REMOTE_URL="https://${user_login}:${API_TOKEN_GITHUB}@github.com/pantheon-upstreams/drupal-10-composer-managed.git"
 
 # Fail fast on any future errors.
 set -euo pipefail
