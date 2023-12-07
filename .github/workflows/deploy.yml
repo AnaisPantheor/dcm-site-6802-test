@@ -14,13 +14,13 @@
           uses: actions/checkout@v3
         - name: Run Deploy Script
           run: bash ${{ github.workspace }}/devops/scripts/deploy-d10-start-state.sh
-    # deploy-d10-decoupled-to-main:
-    #   name: Deploy Drupal 10 Decoupled to Main
-    #   runs-on: ubuntu-latest
-    #   env:
-    #     API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
-    #   steps:
-    #     - name: Checkout
-    #       uses: actions/checkout@v3
-    #     - name: Run Deploy Script
-    #       run: bash ${{ github.workspace }}/devops/scripts/deploy-d10-decoupled-start-state.sh
+    deploy-d10-decoupled-to-main:
+      name: Deploy Drupal 10 Decoupled to Main
+      runs-on: ubuntu-latest
+      env:
+        API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
+      steps:
+        - name: Checkout
+          uses: actions/checkout@v3
+        - name: Run Deploy Script
+          run: bash ${{ github.workspace }}/devops/scripts/deploy-d10-decoupled-start-state.sh
