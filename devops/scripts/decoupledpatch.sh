@@ -18,10 +18,8 @@ $SED -i'' '/drupal\/pantheon_decoupled_profile/d' composer.json
 # while prepending PTARGET1 and PTARGET2 in order to provide find/replace
 # targets for the following step.
 $SED -i'' -n 'p;s/"drupal\/core-recommended":/PTARGET1&/p' composer.json
-$SED -i'' -n 'p;s/PTARGET1/PTARGET2&/p' composer.json
 
 # Having duplicated the previous lines, we do a standard replace operation.
-$SED -i'' "s#PTARGET2.*#\"drupal/pantheon_decoupled_umami_demo\": \"$PACKAGES_VERSION\",#g" composer.json
 $SED -i'' "s#PTARGET1.*#\"drupal/pantheon_decoupled_profile\": \"$PACKAGES_VERSION\",#g" composer.json
 
 $SED -i'' 's#"minimum-stability": "stable"#"minimum-stability": "alpha"#g' composer.json
