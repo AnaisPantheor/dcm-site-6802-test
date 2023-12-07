@@ -30,6 +30,10 @@ echo "Storing credentials for $user_login in ~/.git-credentials"
 git config --global credential.helper store
 echo "https://${user_login}:${API_TOKEN_GITHUB}@github.com" > ~/.git-credentials
 
+# Explicitly unset the Git http headers.
+echo "Unsetting Git http headers"
+git config --unset-all http.https://github.com/.extraheader
+
 ## I don't think we need to check out $CIRCLE_BRANCH ?
 # git checkout "${CIRCLE_BRANCH}"
 
