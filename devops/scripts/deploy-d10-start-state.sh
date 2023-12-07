@@ -90,3 +90,5 @@ git push --force drupal-10-start public:main
 
 # Delete the credentials file.
 rm ~/.git-credentials
+git config --unset user.email
+git config --unset user.name
