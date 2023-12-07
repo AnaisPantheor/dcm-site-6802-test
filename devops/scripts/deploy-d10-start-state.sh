@@ -30,7 +30,7 @@ echo "Storing credentials for $user_login in ~/.git-credentials"
 git config --global credential.helper store
 echo "https://${user_login}:${API_TOKEN_GITHUB}@github.com" > ~/.git-credentials
 
-# Explicitly unset the Git http headers.
+# Explicitly unset the Git http headers. Pushing without unsetting the default headers causes authentication to fail. See: https://github.com/pantheon-systems/drupal-composer-managed/pull/44.1
 echo "Unsetting Git http headers"
 git config --unset-all http.https://github.com/.extraheader
 
