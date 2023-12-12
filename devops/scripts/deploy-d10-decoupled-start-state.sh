@@ -20,7 +20,7 @@ echo "Logged in as $user_name ($user_login) using the \"Drupal Composer Managed\
 
 # Use the login in the URL
 export UPSTREAM_REPO_REMOTE_URL="https://${user_login}:${API_TOKEN_GITHUB}@github.com/pantheon-upstreams/drupal-composer-managed.git"
-export DRUPAL_10_REPO_REMOTE_URL="https://${user_login}:${API_TOKEN_GITHUB}@github.com/pantheon-upstreams/drupal-10-composer-managed.git"
+export DRUPAL_10_REPO_REMOTE_URL="https://${user_login}:${API_TOKEN_GITHUB}@github.com/pantheon-upstreams/decoupled-drupal-10-composer-managed.git"
 
 # Fail fast on any future errors.
 set -euo pipefail
