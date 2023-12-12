@@ -1,7 +1,7 @@
   on:
     push:
       branches:
-        - default
+        - release
     workflow_dispatch:
   jobs:
     deploy-d10-to-main:
