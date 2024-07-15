@@ -31,7 +31,7 @@ class InstallSiteTest extends TestCase
 
         $process = $this->composer('config', ['platform.php']);
         $this->assertProcessSuccessful($process);
-        $this->assertStringContainsString('8.1.', $process->getOutput());
+        $this->assertStringContainsString('8.2.', $process->getOutput());
 
         $process = $this->composer('info', ['drupal/*']);
         $this->assertProcessSuccessful($process);
