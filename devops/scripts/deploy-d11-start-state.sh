@@ -1,0 +1,94 @@
+#!/bin/bash
+
+# This script is pretty tailored to assuming it's running a fresh git clone.
+
+# The GITHUB_TOKEN is required for gh cli to work. In this case, we're just setting it to the previously set API_TOKEN_GITHUB secret, since GitHub won't actually let us use GITHUB_TOKEN as a secret.
+unset GITHUB_TOKEN
+export GITHUB_TOKEN=$API_TOKEN_GITHUB
+
+# Check github authentication; ignore status code 1 returned from this command
+ssh -T git@github.com
+
+# Fetch user information using the GitHub API
+user_info=$(gh api /user)
+
+# Extract name and login
+user_name=$(echo "$user_info" | jq -r '.name')
+user_login=$(echo "$user_info" | jq -r '.login')
+
+echo "Logged in as $user_name ($user_login) using the \"Drupal Composer Managed\" legacy, non-expiring token."
+
+# Use the login in the URL
+export UPSTREAM_REPO_REMOTE_URL="https://${user_login}:${API_TOKEN_GITHUB}@github.com/pantheon-upstreams/drupal-composer-managed.git"
+export DRUPAL_11_REPO_REMOTE_URL="https://${user_login}:${API_TOKEN_GITHUB}@github.com/pantheon-upstreams/drupal-11-composer-managed.git"
+
+# Fail fast on any future errors.
+set -euo pipefail
+
+# Explicitly log in as the Pantheon Upstream user, rather than using the github-actions[bot].
+echo "Storing credentials for $user_login in ~/.git-credentials"
+git config --global credential.helper store
+echo "https://${user_login}:${API_TOKEN_GITHUB}@github.com" > ~/.git-credentials
+
+# Explicitly unset the Git http headers. Pushing without unsetting the default headers causes authentication to fail. See: https://github.com/pantheon-systems/drupal-composer-managed/pull/44
+#echo "Unsetting Git http headers"
+#git config --unset-all http.https://github.com/.extraheader
+
+## I don't think we need to check out $CIRCLE_BRANCH ?
+# git checkout "${CIRCLE_BRANCH}"
+
+# copy our script so it's available to run after we change branches
+cp devops/scripts/apply_drupal11_composer_changes.php /tmp
+
+# add the upstream repos as remotes, deleting first if they already exist to ensure up-to-date URLs - we need the 'public' upstream because d11 is based on it
+if git remote | grep -q public; then
+  git remote remove public;
+fi
+git remote add public "$UPSTREAM_REPO_REMOTE_URL"
+git fetch public
+
+if git remote | grep -q drupal-11-start; then
+  git remote remove drupal-11-start;
+fi
+git remote add drupal-11-start "$DRUPAL_11_REPO_REMOTE_URL"
+git fetch drupal-11-start
+
+# Dry run the git push before we do it for real.
+echo "Attempting a dry run of git push to drupal-11-start to make sure we have access..."
+git push drupal-11-start --dry-run 
+
+# the D11 'start state' upstream uses pantheon-upstreams/drupal-composer-managed as a starting point
+# delete branch if it exists already to ensure branch is clean
+if git branch | grep -q public; then
+  git branch -D public;
+fi
+git checkout -b public --track public/main
+
+# but let's create a new branch to work on
+if git branch | grep -q drupal-11; then
+  git branch -D drupal-11;
+fi
+git checkout -b drupal-11
+
+# run a php script to update to the drupal 11 start state
+# put ^11 in the relevant places in composer.json
+php /tmp/apply_drupal11_composer_changes.php
+
+# apply transformations coded into our pre-update-cmd script
+composer run-script pre-update-cmd
+
+git config user.email "bot@getpantheon.com"
+git config user.name "Pantheon Automation"
+
+# commit the changes
+git commit -am "Create new sites with Drupal 11" --author='Pantheon Automation <bot@getpantheon.com>'
+
+# We need to rewrite history on the D11 upstream to keep the commit SHAs the same,
+# so that newly created sites don't see the diverged commits from the D9 upstream as
+# updates it needs to apply
+git push --force drupal-11-start drupal-11:main
+
+# Delete the credentials file.
+rm ~/.git-credentials
+git config --unset user.email
+git config --unset user.name
