@@ -120,6 +120,12 @@ class ComposerScripts {
         $io->write("<info>Allow php-http/discovery</info>");
         $composerJson['config']['allow-plugins']['php-http/discovery'] = true;
       }
+
+      // allow tbachert/spi
+      if(! isset($composerJson['config']['allow-plugins']['tbachert/spi'])) {
+        $io->write("<info>Allow tbachert/spi</info>");
+        $composerJson['config']['allow-plugins']['tbachert/spi'] = true;
+      }
     }
 
     if(serialize($composerJson) == serialize($originalComposerJson)) {
