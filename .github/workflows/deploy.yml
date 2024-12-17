@@ -1,26 +1,26 @@
-  on:
-    push:
-      branches:
-        - release
-    workflow_dispatch:
-  jobs:
-    deploy-d10-to-main:
-      name: Deploy Drupal Composer Managed to Main
-      runs-on: ubuntu-latest
-      env:
-        API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
-      steps:
-        - name: Checkout
-          uses: actions/checkout@v3
-        - name: Run Deploy Script
-          run: bash ${{ github.workspace }}/devops/scripts/deploy-d10-start-state.sh
-    deploy-d10-decoupled-to-main:
-      name: Deploy Drupal 10 Decoupled to Main
-      runs-on: ubuntu-latest
-      env:
-        API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
-      steps:
-        - name: Checkout
-          uses: actions/checkout@v3
-        - name: Run Deploy Script
-          run: bash ${{ github.workspace }}/devops/scripts/deploy-d10-decoupled-start-state.sh
+name: Deploy Drupal to Start States
+
+on:
+  push:
+    branches:
+      - release
+  workflow_dispatch:
+
+jobs:
+  deploy-to-start-state:
+    name: Deploy Drupal Variants to Start States
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        deploy-config:
+          - { name: "Drupal 10 Composer Managed", script: "deploy-d10-start-state.sh" }
+          - { name: "Drupal 11 Composer Managed", script: "deploy-d11-start-state.sh" }
+          - { name: "Drupal 10 Decoupled", script: "deploy-d10-decoupled-start-state.sh" }
+    env:
+      API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run Deploy Script for ${{ matrix.deploy-config.name }}
+        run: bash ${{ github.workspace }}/devops/scripts/${{ matrix.deploy-config.script }}
