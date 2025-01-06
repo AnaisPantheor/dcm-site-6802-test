@@ -3,15 +3,14 @@
     "description": "PHPUnit dependencies for drupal-composer-managed tests.",
     "type": "project",
     "license": "MIT",
-    "require": {
-    },
+    "require": {},
     "require-dev": {
         "phpunit/phpunit": "^9",
         "composer/composer": "^2",
         "drupal/coder": "^8.3"
     },
     "autoload": {
-        "psr-4":{
+        "psr-4": {
             "DrupalComposerManaged\\": "src"
         },
         "classmap": [
@@ -19,8 +18,8 @@
         ]
     },
     "scripts": {
-        "cs": "phpcs --standard=Drupal -n ../../upstream-configuration/scripts",
-        "cbf": "phpcbf --standard=Drupal -n ../../upstream-configuration/scripts",
+        "cs": "phpcs --standard=../../phpcs.xml -n ../../upstream-configuration/scripts ../",
+        "cbf": "phpcbf --standard=../../phpcs.xml -n ../../upstream-configuration/scripts ../",
         "unit": "SHELL_INTERACTIVE=true phpunit --colors=always",
         "lint": [
             "find ../../upstream-configuration/scripts -name '*.php' -print0 | xargs -0 -n1 php -l"

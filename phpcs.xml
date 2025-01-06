@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<ruleset name="search_api_pantheon">
-  <description>Default PHP CodeSniffer configuration for the search_api_pantheon module.</description>
+<ruleset name="drupal_composer_managed">
+  <description>Default PHP CodeSniffer configuration for the drupal composer managed upstream.</description>
   <arg name="extensions" value="inc,install,module,php,profile,test,theme,yml"/>
   <!--Exclude third party code.-->
   <exclude-pattern>./vendor/*</exclude-pattern>
