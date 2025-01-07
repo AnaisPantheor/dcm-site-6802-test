@@ -16,6 +16,7 @@ jobs:
           - { name: "Drupal 10 Composer Managed", script: "deploy-d10-start-state.sh" }
           - { name: "Drupal 11 Composer Managed", script: "deploy-d11-start-state.sh" }
           - { name: "Drupal 10 Decoupled", script: "deploy-d10-decoupled-start-state.sh" }
+          - { name: "Drupal CMS (Starshot)", script: "deploy-drupal-cms-start-state.sh" }
     env:
       API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
     steps:

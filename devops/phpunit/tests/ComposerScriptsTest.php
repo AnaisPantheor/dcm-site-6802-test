@@ -13,6 +13,7 @@ class ComposerScriptsTest extends TestCase
      */
     function validPhpVersionValues() {
       return [
+          [ '8.3' ],
           [ '8.2' ],
           [ '8.1' ],
           [ '8.0' ],
@@ -36,7 +37,9 @@ class ComposerScriptsTest extends TestCase
      */
     public function invalidPhpVersionValues() {
       return [
-          [ '8.3' ],
+          [ '9.0' ],
+          [ '8.9' ],
+          [ '8.4' ],
           [ '7.0' ],
           [ '5.6' ],
           [ '' ],

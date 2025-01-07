@@ -11,7 +11,14 @@ function identify_commit_type() {
 
   affected_paths=$(git show "${commit}" --pretty=oneline --name-only | tail -n +2)
   for path in $affected_paths; do
-      if [[ $path =~ ^.circleci/ || $path =~ ^devops/ || $path == "README-internal.md" || $path == "CODEOWNERS" || $path =~ ^.github/ || $path =~ catalog-info ]] ; then
+      if [[ \
+              $path =~ ^.circleci/ || \
+              $path =~ ^devops/ || \
+              $path =~ ^.github/ || \
+              $path == "catalog-info" || \
+              $path == "CODEOWNERS" || \
+              $path == "README-internal.md" || \
+              $path == ".markdownlint.json" ]] ; then
         has_nonrelease_changes=1
         continue
       fi
