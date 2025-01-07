@@ -62,7 +62,7 @@ class ComposerScripts {
     $platformPhpVersion = static::getCurrentPlatformPhp($event);
     $pantheonPhpVersion = static::getPantheonPhpVersion($event);
     $updatedPlatformPhpVersion = static::bestPhpPatchVersion($pantheonPhpVersion);
-    if ((substr($platformPhpVersion, 0, strlen($pantheonPhpVersion)) != $pantheonPhpVersion) && !empty($updatedPlatformPhpVersion)) {
+    if (!empty($updatedPlatformPhpVersion) && (substr($platformPhpVersion, 0, strlen($pantheonPhpVersion)) != $pantheonPhpVersion)) {
       $io->write("<info>Setting platform.php from '$platformPhpVersion' to '$updatedPlatformPhpVersion' to conform to pantheon php version.</info>");
       $composerJson['config']['platform']['php'] = $updatedPlatformPhpVersion;
     }
@@ -126,6 +126,12 @@ class ComposerScripts {
         $io->write("<info>Allow tbachert/spi</info>");
         $composerJson['config']['allow-plugins']['tbachert/spi'] = true;
       }
+    }
+
+    // Ignore everything in the 'recipes' directory, if it isn't already.
+    if (!file_exists('recipes/.gitignore')) {
+      mkdir('recipes');
+      file_put_contents('recipes/.gitignore', '*');
     }
 
     if(serialize($composerJson) == serialize($originalComposerJson)) {
@@ -200,13 +206,15 @@ class ComposerScripts {
    * Determine which patch version to use when the user changes their platform php version.
    */
   private static function bestPhpPatchVersion($pantheonPhpVersion) {
+    // Drupal 11 requires PHP 8.3 at a minimum.
     // Drupal 10 requires PHP 8.1 at a minimum.
     // Drupal 9 requires PHP 7.3 at a minimum.
     // Integrated Composer requires PHP 7.1 at a minimum.
     $patchVersions = [
-      '8.2' => '8.2.0',
-      '8.1' => '8.1.13',
-      '8.0' => '8.0.26',
+      '8.3' => '8.3.14',
+      '8.2' => '8.2.26',
+      '8.1' => '8.1.31',
+      '8.0' => '8.0.30', // EOL final patch version this line and below.
       '7.4' => '7.4.33',
       '7.3' => '7.3.33',
       '7.2' => '7.2.34',
