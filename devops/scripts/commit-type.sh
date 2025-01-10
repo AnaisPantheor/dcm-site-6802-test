@@ -16,6 +16,7 @@ function identify_commit_type() {
               $path =~ ^devops/ || \
               $path =~ ^.github/ || \
               $path == "catalog-info" || \
+              $path == "phpcs.xml" || \
               $path == "CODEOWNERS" || \
               $path == "README-internal.md" || \
               $path == ".markdownlint.json" ]] ; then
