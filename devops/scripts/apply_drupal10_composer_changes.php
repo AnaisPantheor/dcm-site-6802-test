@@ -1,6 +1,10 @@
 <?php
 
-// Update pantheon.upstream.yml
+/**
+ * @file
+ * Update pantheon.upstream.yml.
+ */
+
 $pantheonYmlContents = file_get_contents("pantheon.upstream.yml");
 
 
@@ -12,26 +16,26 @@ file_put_contents("pantheon.upstream.yml", $pantheonYmlContents);
 
 // Update composer.json
 $composerJsonContents = file_get_contents("composer.json");
-$composerJson = json_decode($composerJsonContents, true);
+$composerJson = json_decode($composerJsonContents, TRUE);
 $originalComposerJson = $composerJson;
 
 // D10 versions
-if($composerJson["require"]["drupal/core-composer-scaffold"] != "^10") {
+if ($composerJson["require"]["drupal/core-composer-scaffold"] != "^10") {
   print "Update drupal/core-composer-scaffold to ^10\n";
   $composerJson["require"]["drupal/core-composer-scaffold"] = "^10";
 }
 
-if($composerJson["require"]["drupal/core-recommended"] != "^10") {
+if ($composerJson["require"]["drupal/core-recommended"] != "^10") {
   print "Update drupal/core-recommended to ^10\n";
   $composerJson["require"]["drupal/core-recommended"] = "^10";
 }
 
-if($composerJson["require"]["pantheon-systems/drupal-integrations"] != "^10") {
+if ($composerJson["require"]["pantheon-systems/drupal-integrations"] != "^10") {
   print "Update pantheon-systems/drupal-integrations to ^10\n";
   $composerJson["require"]["pantheon-systems/drupal-integrations"] = "^10";
 }
 
-if($composerJson["require-dev"]["drupal/core-dev"] != "^10") {
+if ($composerJson["require-dev"]["drupal/core-dev"] != "^10") {
   print "Update drupal/core-dev to ^10\n";
   $composerJson["require-dev"]["drupal/core-dev"] = "^10";
 }
