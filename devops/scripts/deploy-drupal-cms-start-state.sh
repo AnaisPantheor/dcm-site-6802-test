@@ -55,7 +55,7 @@ git fetch drupal-cms-start
 
 # Dry run the git push before we do it for real.
 echo "Attempting a dry run of git push to drupal-cms-start to make sure we have access..."
-git push drupal-cms-start default:main --force --dry-run 
+git push drupal-cms-start --force --dry-run
 
 echo "Returned from access check"
 
