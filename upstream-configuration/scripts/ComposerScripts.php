@@ -121,7 +121,7 @@ class ComposerScripts {
     // Ignore everything in the 'recipes' directory, if it isn't already.
     if (!file_exists('recipes/.gitignore')) {
       mkdir('recipes');
-      file_put_contents('recipes/.gitignore', '*');
+      file_put_contents('recipes/.gitignore', '*' . PHP_EOL . '!/.gitignore');
     }
 
     if (serialize($composerJson) == serialize($originalComposerJson)) {
