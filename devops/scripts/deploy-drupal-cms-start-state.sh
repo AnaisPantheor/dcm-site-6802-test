@@ -90,7 +90,9 @@ if [ -n "${CI+x}" ] ; then
   git config user.name "Pantheon Automation"
 fi
 
-# commit the changes, merging them in to the HEAD commit from drupal-11-composer-managed
+# commit changes to any tracked file that changed,
+# and any untracked file or files we explicitly add.
+git add recipes
 git commit --amend -am "Create new sites with Drupal CMS" --author='Pantheon Automation <bot@getpantheon.com>'
 
 # We need to rewrite history on the Drupal CMS upstream to keep the commit SHAs the same,

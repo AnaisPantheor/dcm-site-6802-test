@@ -80,7 +80,9 @@ composer run-script pre-update-cmd
 git config user.email "bot@getpantheon.com"
 git config user.name "Pantheon Automation"
 
-# commit the changes
+# commit changes to any tracked file that changed,
+# and any untracked file or files we explicitly add.
+git add recipes
 git commit -am "Create new sites with Drupal 10" --author='Pantheon Automation <bot@getpantheon.com>'
 
 # We need to rewrite history on the D10 upstream to keep the commit SHAs the same,
