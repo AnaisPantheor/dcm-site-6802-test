@@ -52,7 +52,7 @@ class ComposerScripts {
     $platformPhpVersion = static::getCurrentPlatformPhp($event);
     $pantheonPhpVersion = static::getPantheonPhpVersion($event);
     $updatedPlatformPhpVersion = static::bestPhpPatchVersion($pantheonPhpVersion);
-    if (!empty($updatedPlatformPhpVersion) && (substr($platformPhpVersion, 0, strlen($pantheonPhpVersion)) != $pantheonPhpVersion)) {
+    if (!empty($updatedPlatformPhpVersion) && (empty($platformPhpVersion) || (substr($platformPhpVersion, 0, strlen($pantheonPhpVersion)) != $pantheonPhpVersion))) {
       $io->write("<info>Setting platform.php from '$platformPhpVersion' to '$updatedPlatformPhpVersion' to conform to pantheon php version.</info>");
       $composerJson['config']['platform']['php'] = $updatedPlatformPhpVersion;
     }
@@ -118,10 +118,11 @@ class ComposerScripts {
       }
     }
 
-    // Ignore everything in the 'recipes' directory, if it isn't already.
+    // Ignore everything in the 'recipes' directory, if it isn't already ignored.
     if (!file_exists('recipes/.gitignore')) {
+      $io->write("<info>Adding .gitignore to recipes directory</info>");
       mkdir('recipes');
-      file_put_contents('recipes/.gitignore', '*' . PHP_EOL . '!/.gitignore');
+      file_put_contents('recipes/.gitignore', '*' . PHP_EOL . '!/.gitignore' . PHP_EOL);
     }
 
     if (serialize($composerJson) == serialize($originalComposerJson)) {
