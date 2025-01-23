@@ -19,11 +19,8 @@ user_login=$(echo "$user_info" | jq -r '.login')
 echo "Logged in as $user_name ($user_login) using the \"Drupal Composer Managed\" legacy, non-expiring token."
 
 # Use the login in the URL
-export UPSTREAM_REPO_REMOTE_URL="https://${user_login}:${API_TOKEN_GITHUB}@github.com/pantheon-upstreams/drupal-composer-managed.git"
-export DRUPAL_10_REPO_REMOTE_URL="https://${user_login}:${API_TOKEN_GITHUB}@github.com/pantheon-upstreams/decoupled-drupal-10-composer-managed.git"
-
-# Fail fast on any future errors.
-set -euo pipefail
+export UPSTREAM_REPO_REMOTE_URL="${2:-https://${user_login}:${API_TOKEN_GITHUB}@github.com/pantheon-upstreams/drupal-composer-managed.git}"
+export DRUPAL_10_REPO_REMOTE_URL="${1:-https://${user_login}:${API_TOKEN_GITHUB}@github.com/pantheon-upstreams/decoupled-drupal-10-composer-managed.git}"
 
 # Explicitly log in as the Pantheon Upstream user, rather than using the github-actions[bot].
 echo "Storing credentials for $user_login in ~/.git-credentials"
@@ -33,6 +30,9 @@ echo "https://${user_login}:${API_TOKEN_GITHUB}@github.com" > ~/.git-credentials
 # Explicitly unset the Git http headers. Pushing without unsetting the default headers causes authentication to fail. See: https://github.com/pantheon-systems/drupal-composer-managed/pull/44
 echo "Unsetting Git http headers"
 git config --unset-all http.https://github.com/.extraheader
+
+# Fail fast on any future errors.
+set -euo pipefail
 
 ## I don't think we need to check out $CIRCLE_BRANCH ?
 # git checkout "${CIRCLE_BRANCH}"
@@ -57,6 +57,7 @@ git fetch drupal-10-start
 
 # Dry run the git push before we do it for real.
 echo "Attempting a dry run of git push to drupal-10-start to make sure we have access..."
+git config push.default current
 git push drupal-10-start --dry-run 
 
 # the D10 'start state' upstream uses pantheon-upstreams/drupal-composer-managed as a starting point
@@ -80,6 +81,7 @@ php /tmp/apply_drupal10_composer_changes.php
 composer run-script pre-update-cmd
 
 echo "Executing decoupledpatch.sh"
+# shellcheck disable=SC1091
 . /tmp/decoupledpatch.sh "^2.0"
 
 echo "Copying README to docroot."

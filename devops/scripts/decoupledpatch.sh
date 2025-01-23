@@ -2,7 +2,7 @@
 
 PACKAGES_VERSION=${1-^1.0}
 
-SED=`which gsed || which sed`
+SED="$(which gsed || which sed)"
 
 $SED -i'' 's#"name": "pantheon-upstreams/drupal-composer-managed"#"name": "pantheon-upstreams/decoupled-drupal-composer-managed"#g' composer.json
 

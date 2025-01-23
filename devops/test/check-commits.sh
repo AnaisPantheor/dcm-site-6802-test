@@ -8,8 +8,19 @@ set -euo pipefail
 
 . devops/scripts/commit-type.sh
 
+# We must un-shallow the repository before checking the commit history
+git show-ref --verify refs/heads/default 2>/dev/null || (git fetch origin default:refs/remotes/origin/default && git checkout -b default origin/default && git checkout -)
+if [[ -s .git/shallow ]]; then
+  git fetch --unshallow
+fi
+
 # List commits between release-pointer and HEAD, in reverse
-prcommits=$(git log $(git merge-base default HEAD)..HEAD --pretty=format:"%h")
+prcommits="$(git log "$(git merge-base default HEAD)"..HEAD --pretty=format:"%h")"
+
+if [ -z "$prcommits" ]; then
+  >&2 echo "There are no commits at all; that's odd. Some investigation may be warranted."
+  exit 1
+fi
 
 status=0
 

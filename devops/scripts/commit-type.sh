@@ -19,6 +19,7 @@ function identify_commit_type() {
               $path == "phpcs.xml" || \
               $path == "CODEOWNERS" || \
               $path == "README-internal.md" || \
+              $path == ".codacy.yml" || \
               $path == ".markdownlint.json" ]] ; then
         has_nonrelease_changes=1
         continue
@@ -48,6 +49,7 @@ function only_allowed_files() {
 
   affected_paths=$(git show "${commit}" --pretty=oneline --name-only | tail -n +2)
   for path in $affected_paths; do
+    # shellcheck disable=SC2076
     if [[ " ${forbidden_files[*]} " =~ " ${path} " ]]; then
       has_forbidden_files=1
       break

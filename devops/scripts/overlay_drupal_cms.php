@@ -6,22 +6,22 @@
 
 function downloadStarshotStarterFiles() {
   $cmsInstallerPath = "web/profiles/drupal_cms_installer";
+  $starshotTmp = "/tmp/starshot-" . uniqid('', TRUE);
 
-  // Put Starshot files in place. Note that we are doing an explicit version here,
-  // so that it is necessary to take proactive steps to upgrade the Starshot template,
-  // and it does not just happen silently when drupal-composer-manage is updated
-  // for other reasons. We may in time decide to change this to ^1 and let it float.
-  passthru('composer create-project drupal/cms:1-rc2 --no-cache --no-install /tmp/starshot');
-  mkdir(dirname($cmsInstallerPath));
-  rename("/tmp/starshot/$cmsInstallerPath", $cmsInstallerPath);
+  // Put Starshot files in place.
+  passthru('composer create-project drupal/cms:^1 --no-cache --no-install ' . $starshotTmp);
+  if (!is_dir(dirname($cmsInstallerPath))) {
+    mkdir(dirname($cmsInstallerPath));
+  }
+  rename("$starshotTmp/$cmsInstallerPath", $cmsInstallerPath);
   unlink('composer.json');
-  rename("/tmp/starshot/composer.json", "composer.json");
+  rename("$starshotTmp/composer.json", "composer.json");
 }
 
 function modifyStarshotComposerJsonFile() {
   // Restore Pantheon customizations
   passthru('composer config repositories.upstream-configuration path upstream-configuration');
-  passthru('composer require --no-install --no-update pantheon-upstreams/upstream-configuration:dev-main pantheon-systems/drupal-integrations:^11');
+  passthru('composer require --no-install --no-update pantheon-upstreams/upstream-configuration:dev-main pantheon-systems/drupal-integrations:^11 drupal/pantheon_advanced_page_cache:^2.3.1');
   passthru('composer config extra.installer-paths --json --merge \'{"web/private/scripts/quicksilver/{$name}/": ["type:quicksilver-script"]}\'');
   passthru('composer config extra.drupal-scaffold --json --merge \'{"allowed-packages": ["pantheon-systems/drupal-integrations"],"file-mapping": {"[project-root]/.editorconfig": false, "[project-root]/pantheon.upstream.yml": false, "[project-root]/.gitattributes": false}}\'');
   passthru('composer config allow-plugins.dealerdirect/phpcodesniffer-composer-installer true');
