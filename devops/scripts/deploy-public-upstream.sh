@@ -9,6 +9,12 @@ export GITHUB_TOKEN=$API_TOKEN_GITHUB
 # Check github authentication; ignore status code 1 returned from this command
 ssh -T git@github.com
 
+# Set DEPLOY_TARGET to "production" if we are deploying to the default target; otherwise it is empty.
+DEPLOY_TARGET=""
+if [ -z "$1" ] ; then
+  DEPLOY_TARGET="production"
+fi
+
 # Fetch user information using the GitHub API
 user_info=$(gh api -H "Authorization: token $API_TOKEN_GITHUB" /user)
 
@@ -21,7 +27,7 @@ echo "Logged in as $user_name ($user_login) using the credentials from the \"API
 # Use the login in the URL
 export UPSTREAM_REPO_REMOTE_URL="${1:-https://${user_login}:${API_TOKEN_GITHUB}@github.com/pantheon-upstreams/drupal-composer-managed.git}"
 
-if [ -n "${GITHUB_REF:-}" ]; then
+if [ "${DEPLOY_TARGET:-}" = "production" ]; then
   # Explicitly log in as the Pantheon Upstream user, rather than using the github-actions[bot].
   echo "Storing credentials for $user_login in ~/.git-credentials"
   git config --global credential.helper store
@@ -30,12 +36,6 @@ if [ -n "${GITHUB_REF:-}" ]; then
   # Explicitly unset the Git http headers. Pushing without unsetting the default headers causes authentication to fail. See: https://github.com/pantheon-systems/drupal-composer-managed/pull/44
   echo "Unsetting Git http headers"
   git config --unset-all http.https://github.com/.extraheader
-fi
-
-# Set DEPLOY_TARGET to "production" if we are deploying to the default target; otherwise it is empty.
-DEPLOY_TARGET=""
-if [ -z "$1" ] ; then
-  DEPLOY_TARGET="production"
 fi
 
 # Remove "public" remote if it exists; ignore errors if it does not.
@@ -122,7 +122,7 @@ echo "Releasing to upstream org"
 echo
 
 # Push to the public (pantheon-upstreams/drupal-composer-managed) repository
-git push public public:main
+git push public public:main || echo "Up to date"
 
 git checkout -
 
@@ -135,13 +135,12 @@ if [ "${DEPLOY_TARGET:-}" = "production" ]; then
 
   # Push release-pointer
   git push -f origin release-pointer
-fi
 
-git remote remove public
-
-if [ -n "${GITHUB_REF:-}" ]; then
   # Delete the credentials file.
   rm ~/.git-credentials
   git config --unset user.email
   git config --unset user.name
 fi
+
+git remote remove public
+
