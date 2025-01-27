@@ -21,6 +21,17 @@ echo "Logged in as $user_name ($user_login) using the credentials from the \"API
 # Use the login in the URL
 export UPSTREAM_REPO_REMOTE_URL="${1:-https://${user_login}:${API_TOKEN_GITHUB}@github.com/pantheon-upstreams/drupal-composer-managed.git}"
 
+if [ -n "${GITHUB_REF:-}" ]; then
+  # Explicitly log in as the Pantheon Upstream user, rather than using the github-actions[bot].
+  echo "Storing credentials for $user_login in ~/.git-credentials"
+  git config --global credential.helper store
+  echo "https://${user_login}:${API_TOKEN_GITHUB}@github.com" > ~/.git-credentials
+
+  # Explicitly unset the Git http headers. Pushing without unsetting the default headers causes authentication to fail. See: https://github.com/pantheon-systems/drupal-composer-managed/pull/44
+  echo "Unsetting Git http headers"
+  git config --unset-all http.https://github.com/.extraheader
+fi
+
 # Set DEPLOY_TARGET to "production" if we are deploying to the default target; otherwise it is empty.
 DEPLOY_TARGET=""
 if [ -z "$1" ] ; then
@@ -127,3 +138,10 @@ if [ "${DEPLOY_TARGET:-}" = "production" ]; then
 fi
 
 git remote remove public
+
+if [ -n "${GITHUB_REF:-}" ]; then
+  # Delete the credentials file.
+  rm ~/.git-credentials
+  git config --unset user.email
+  git config --unset user.name
+fi
