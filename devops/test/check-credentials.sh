@@ -76,6 +76,7 @@ git remote add public "$UPSTREAM_REPO_REMOTE_URL"
 )
 
 echo 'Testing to see if we can update a tag on this repository.'
+git tag -f -m 'Test tag to confirm repository access' test-pointer HEAD
 git push -f origin test-pointer
 git push --delete origin test-pointer
 
