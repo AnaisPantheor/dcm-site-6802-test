@@ -24,6 +24,18 @@ echo 'Testing to see if we can update a tag on pantheon-upstreams/drupal-compose
 unset GITHUB_TOKEN
 export GITHUB_TOKEN=$API_TOKEN_GITHUB
 
+# Fetch user information using the GitHub API
+user_info=$(gh api -H "Authorization: token $API_TOKEN_GITHUB" /user)
+
+# Extract name and login
+user_name=$(echo "$user_info" | jq -r '.name')
+user_login=$(echo "$user_info" | jq -r '.login')
+
+echo "Logged in as $user_name ($user_login) using the credentials from the \"API_TOKEN_GITHUB\" environment variable."
+
+# Use the login in the URL
+export UPSTREAM_REPO_REMOTE_URL="https://${user_login}:${API_TOKEN_GITHUB}@github.com/pantheon-upstreams/drupal-composer-managed.git"
+
 # Explicitly log in as the Pantheon Upstream user, rather than using the github-actions[bot].
 echo "Storing credentials for $user_login in ~/.git-credentials"
 git config --global credential.helper store

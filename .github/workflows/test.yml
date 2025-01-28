@@ -89,6 +89,7 @@ jobs:
     name: Confirm that our credentials have the access needed to update drupal-composer-managed in both pantheon-systems and pantheon-upstreams orgs
     runs-on: ubuntu-latest
     env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
     steps:
       - name: Checkout
