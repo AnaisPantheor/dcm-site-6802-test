@@ -14,7 +14,6 @@ git config --global user.name "Pantheon Automation"
 
 set -euo pipefail
 
-echo 'Testing to see if we can update a tag on pantheon-upstreams/drupal-composer-managed'
 
 unset GITHUB_TOKEN
 export GITHUB_TOKEN=$API_TOKEN_GITHUB
@@ -48,11 +47,14 @@ if git remote | grep -q public; then
 fi
 git remote add public "$UPSTREAM_REPO_REMOTE_URL"
 
+echo 'Creating a test tag to check our credentials access'
+git tag -f -m 'Test tag to confirm repository access' test-pointer HEAD
+
+echo 'Testing to see if we can update a tag on pantheon-upstreams/drupal-composer-managed'
 git push -f public test-pointer
 git push --delete public test-pointer
 
 echo 'Testing to see if we can update a tag on this repository.'
-git tag -f -m 'Test tag to confirm repository access' test-pointer HEAD
 git push -f origin test-pointer
 git push --delete origin test-pointer
 
