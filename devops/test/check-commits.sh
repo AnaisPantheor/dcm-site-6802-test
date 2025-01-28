@@ -18,8 +18,8 @@ fi
 prcommits="$(git log "$(git merge-base default HEAD)"..HEAD --pretty=format:"%h")"
 
 if [ -z "$prcommits" ]; then
-  >&2 echo "There are no commits at all; that's odd. Some investigation may be warranted."
-  exit 1
+  >&2 echo "There are no commits at all; that's odd for PRs, but expected for branch releases."
+  exit 0
 fi
 
 status=0
