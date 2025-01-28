@@ -61,7 +61,7 @@ git remote add public "$UPSTREAM_REPO_REMOTE_URL"
 (
 	git clone "$UPSTREAM_REPO_REMOTE_URL" /tmp/upstreams-drupal-composer-managed
 	cd /tmp/upstreams-drupal-composer-managed
-	
+
 	echo 'Creating a test branch to check our credentials access'
 	git checkout -B test-branch
 
@@ -69,10 +69,10 @@ git remote add public "$UPSTREAM_REPO_REMOTE_URL"
 	git tag -f -m 'Test tag to confirm repository access' test-pointer HEAD
 
 	echo 'Testing to see if we can update a tag on pantheon-upstreams/drupal-composer-managed'
-	git push -f public test-branch
-	git push -f public test-pointer
-	git push --delete public test-pointer
-	git push --delete public test-branch
+	git push -f origin test-branch
+	git push -f origin test-pointer
+	git push --delete origin test-pointer
+	git push --delete origin test-branch
 )
 
 echo 'Testing to see if we can update a tag on this repository.'
