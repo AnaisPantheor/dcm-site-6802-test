@@ -1,0 +1,55 @@
+#!/bin/bash
+
+# This script ensures that we can modify the target repository
+# and also tests to see whether we can update tags (e.g. the
+# release pointer) in the source repository
+
+if [ -z "${GITHUB_REF:-}" ]; then
+	echo "This script is only intended for use in a Github workflow"
+	exit 1
+fi
+
+git config --global user.email "bot@getpantheon.com"
+git config --global user.name "Pantheon Automation"
+
+set -euo pipefail
+
+echo 'Testing to see if we can update a tag on this repository.'
+git tag -f -m 'Test tag to confirm repository access' test-pointer HEAD
+git push -f origin test-pointer
+git push --delete origin test-pointer
+
+echo 'Testing to see if we can update a tag on pantheon-upstreams/drupal-composer-managed'
+
+unset GITHUB_TOKEN
+export GITHUB_TOKEN=$API_TOKEN_GITHUB
+
+# Explicitly log in as the Pantheon Upstream user, rather than using the github-actions[bot].
+echo "Storing credentials for $user_login in ~/.git-credentials"
+git config --global credential.helper store
+echo "https://${user_login}:${API_TOKEN_GITHUB}@github.com" > ~/.git-credentials
+
+# Explicitly unset the Git http headers. Pushing without unsetting the default headers causes authentication to fail. See: https://github.com/pantheon-systems/drupal-composer-managed/pull/44
+echo "Git http headers config:"
+git config http.https://github.com/.extraheader
+
+echo "Unsetting Git http headers"
+git config --unset-all http.https://github.com/.extraheader
+
+if git remote | grep -q public; then
+  git remote remove public;
+fi
+git remote add public "$UPSTREAM_REPO_REMOTE_URL"
+
+git push -f public test-pointer
+git push --delete public test-pointer
+
+# Delete the credentials file.
+rm ~/.git-credentials
+git config --global --unset user.email
+git config --global --unset user.name
+git remote remove public
+
+echo 'Testing to see if we can still update a tag on this repository.'
+git push -f origin test-pointer
+git push --delete origin test-pointer

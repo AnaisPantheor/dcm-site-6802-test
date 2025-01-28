@@ -85,6 +85,18 @@ jobs:
       - name: Check commits
         run: devops/test/check-commits.sh
 
+  check-credentials:
+    name: Confirm that our credentials have the access needed to update drupal-composer-managed in both pantheon-systems and pantheon-upstreams orgs
+    runs-on: ubuntu-latest
+    env:
+      API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check credentials
+        run: bash ${{ github.workspace }}/devops/test/check-credentials.sh
+
   test-deploy:
     name: Test the deploy scripts
     runs-on: ubuntu-latest
