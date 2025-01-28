@@ -14,11 +14,6 @@ git config --global user.name "Pantheon Automation"
 
 set -euo pipefail
 
-echo 'Testing to see if we can update a tag on this repository.'
-git tag -f -m 'Test tag to confirm repository access' test-pointer HEAD
-git push -f origin test-pointer
-git push --delete origin test-pointer
-
 echo 'Testing to see if we can update a tag on pantheon-upstreams/drupal-composer-managed'
 
 unset GITHUB_TOKEN
@@ -56,12 +51,13 @@ git remote add public "$UPSTREAM_REPO_REMOTE_URL"
 git push -f public test-pointer
 git push --delete public test-pointer
 
+echo 'Testing to see if we can update a tag on this repository.'
+git tag -f -m 'Test tag to confirm repository access' test-pointer HEAD
+git push -f origin test-pointer
+git push --delete origin test-pointer
+
 # Delete the credentials file.
 rm ~/.git-credentials
 git config --global --unset user.email
 git config --global --unset user.name
 git remote remove public
-
-echo 'Testing to see if we can still update a tag on this repository.'
-git push -f origin test-pointer
-git push --delete origin test-pointer
