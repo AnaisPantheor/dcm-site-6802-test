@@ -6,6 +6,10 @@ on:
       - release
   workflow_dispatch:
 
+permissions:
+  pull-requests: write
+  contents: write
+
 jobs:
   deploy-to-start-state:
     name: Deploy Drupal Variants to Start States

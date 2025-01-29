@@ -2,6 +2,10 @@ name: "Tests"
 on:
   push
 
+permissions:
+  pull-requests: write
+  contents: write
+
 jobs:
   lint-cs:
     name: Lint & Code Sniff
