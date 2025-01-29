@@ -2,6 +2,9 @@
 # This script is pretty tailored to assuming it's running in a fresh git clone.
 # It mirrors most commits from `pantheon-systems/drupal-composer-managed:release` to `pantheon-upstreams/drupal-composer-managed`.
 
+ORIGINAL_GITHUB_TOKEN="$GITHUB_TOKEN"
+ORIGINAL_HEADERS="$(git config http.https://github.com/.extraheader)"
+
 # The GITHUB_TOKEN is required for gh cli to work. In this case, we're just setting it to the previously set API_TOKEN_GITHUB secret, since GitHub won't actually let us use GITHUB_TOKEN as a secret.
 unset GITHUB_TOKEN
 export GITHUB_TOKEN=$API_TOKEN_GITHUB
@@ -130,14 +133,21 @@ git checkout -
 # but only if we're deploying to the production public upstream.
 if [ "${DEPLOY_TARGET:-}" = "production" ]; then
 
+  # Delete the credentials file.
+  rm ~/.git-credentials
+
+  # Restore config
+  unset GITHUB_TOKEN
+  export GITHUB_TOKEN="$ORIGINAL_GITHUB_TOKEN"
+  git config http.https://github.com/.extraheader "$ORIGINAL_HEADERS"
+  git config --global --unset-all credential.helper
+
   # update the release-pointer
   git tag -f -m 'Last commit set on upstream repo' release-pointer HEAD
 
   # Push release-pointer
   git push -f origin release-pointer
 
-  # Delete the credentials file.
-  rm ~/.git-credentials
   git config --unset user.email
   git config --unset user.name
 fi
