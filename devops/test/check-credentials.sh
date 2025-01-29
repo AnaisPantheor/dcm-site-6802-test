@@ -31,9 +31,10 @@ git tag -f -m 'Test tag to confirm repository access' test-pointer HEAD
 git push -f origin test-pointer
 git push --delete origin test-pointer
 
+set -x
+
 ORIGINAL_GITHUB_TOKEN="$GITHUB_TOKEN"
-ORIGINAL_HEADERS="$(git config --global http.https://github.com/.extraheader)"
-ORIGINAL_HELPER="$(git config --global credential.helper)"
+ORIGINAL_HEADERS="$(git config http.https://github.com/.extraheader)"
 
 unset GITHUB_TOKEN
 export GITHUB_TOKEN="$API_TOKEN_GITHUB"
@@ -56,9 +57,6 @@ git config --global credential.helper store
 echo "https://${user_login}:${API_TOKEN_GITHUB}@github.com" > ~/.git-credentials
 
 # Explicitly unset the Git http headers. Pushing without unsetting the default headers causes authentication to fail. See: https://github.com/pantheon-systems/drupal-composer-managed/pull/44
-echo "Git http headers config:"
-git config http.https://github.com/.extraheader
-
 echo "Unsetting Git http headers"
 git config --unset-all http.https://github.com/.extraheader
 
@@ -91,7 +89,7 @@ rm ~/.git-credentials
 unset GITHUB_TOKEN
 export GITHUB_TOKEN="$ORIGINAL_GITHUB_TOKEN"
 git config http.https://github.com/.extraheader "$ORIGINAL_HEADERS"
-git config credential.helper "$ORIGINAL_HELPER"
+git config --global --unset-all credential.helper
 
 echo 'Testing to see if we can STILL update a tag on this repository.'
 git tag -f -m 'Test tag to confirm repository access' test-pointer HEAD
