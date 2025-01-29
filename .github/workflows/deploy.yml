@@ -44,7 +44,7 @@ jobs:
         run: bash ${{ github.workspace }}/devops/scripts/deploy-public-upstream.sh
 
   update-release-pointer:
-    name: Deploy from pantheon-systems/drupal-composer-managed to pantheon-upstreams/drupal-composer-managed
+    name: Update the release-pointer to the HEAD commit of pantheon-systems/drupal-composer-managed
     runs-on: ubuntu-latest
     needs: deploy-public-upstream
     steps:

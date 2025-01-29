@@ -8,31 +8,14 @@ export GITHUB_TOKEN=$API_TOKEN_GITHUB
 
 # Set DEPLOY_TARGET to "production" if we are deploying to the default target; otherwise it is empty.
 DEPLOY_TARGET=""
-if [ -z "$1" ] ; then
+export UPSTREAM_REPO_REMOTE_URL="$1"
+if [ -z "$UPSTREAM_REPO_REMOTE_URL" ] ; then
   DEPLOY_TARGET="production"
-fi
 
-# Fetch user information using the GitHub API
-user_info=$(gh api -H "Authorization: token $API_TOKEN_GITHUB" /user)
+  . devops/scripts/configure-credentials.sh
 
-# Extract name and login
-user_name=$(echo "$user_info" | jq -r '.name')
-user_login=$(echo "$user_info" | jq -r '.login')
-
-echo "Logged in as $user_name ($user_login) using the credentials from the \"API_TOKEN_GITHUB\" environment variable."
-
-# Use the login in the URL
-export UPSTREAM_REPO_REMOTE_URL="${1:-https://${user_login}:${API_TOKEN_GITHUB}@github.com/pantheon-upstreams/drupal-composer-managed.git}"
-
-if [ "${DEPLOY_TARGET:-}" = "production" ]; then
-  # Explicitly log in as the Pantheon Upstream user, rather than using the github-actions[bot].
-  echo "Storing credentials for $user_login in ~/.git-credentials"
-  git config --global credential.helper store
-  echo "https://${user_login}:${API_TOKEN_GITHUB}@github.com" > ~/.git-credentials
-
-  # Explicitly unset the Git http headers. Pushing without unsetting the default headers causes authentication to fail. See: https://github.com/pantheon-systems/drupal-composer-managed/pull/44
-  echo "Unsetting Git http headers"
-  git config --unset-all http.https://github.com/.extraheader
+  # Use the login variables from configure-credentials in the URL
+  export UPSTREAM_REPO_REMOTE_URL="${1:-https://${user_login}:${API_TOKEN_GITHUB}@github.com/pantheon-upstreams/drupal-composer-managed.git}"
 fi
 
 # Remove "public" remote if it exists; ignore errors if it does not.
@@ -130,8 +113,8 @@ if [ "${DEPLOY_TARGET:-}" = "production" ]; then
   # Delete the credentials file.
   rm ~/.git-credentials
 
-  git config --unset user.email
-  git config --unset user.name
+  git config --global --unset user.email
+  git config --global --unset user.name
 fi
 
 git remote remove public
