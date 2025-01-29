@@ -2,6 +2,18 @@
 # This script is pretty tailored to assuming it's running in a fresh git clone.
 # It mirrors most commits from `pantheon-systems/drupal-composer-managed:release` to `pantheon-upstreams/drupal-composer-managed`.
 
+# We must un-shallow the repository before checking the commit history
+if ! git show-ref --verify refs/heads/default 2>/dev/null; then
+  (
+    git fetch origin default:refs/remotes/origin/default
+    git checkout -b default origin/default
+    git checkout -
+  )
+fi
+if [[ -s .git/shallow ]]; then
+  git fetch --unshallow
+fi
+
 # The GITHUB_TOKEN is required for gh cli to work. In this case, we're just setting it to the previously set API_TOKEN_GITHUB secret, since GitHub won't actually let us use GITHUB_TOKEN as a secret.
 unset GITHUB_TOKEN
 export GITHUB_TOKEN=$API_TOKEN_GITHUB
@@ -35,18 +47,6 @@ echo "-----------------------------------------------------------------------"
 echo "Preparing to release to upstream org"
 echo "-----------------------------------------------------------------------"
 echo
-
-# We must un-shallow the repository before checking the commit history
-if ! git show-ref --verify refs/heads/default 2>/dev/null; then
-  (
-    git fetch origin default:refs/remotes/origin/default
-    git checkout -b default origin/default
-    git checkout -
-  )
-fi
-if [[ -s .git/shallow ]]; then
-  git fetch --unshallow
-fi
 
 # List commits between release-pointer and HEAD, in reverse
 newcommits=$(git log release-pointer..HEAD --reverse --pretty=format:"%h")
