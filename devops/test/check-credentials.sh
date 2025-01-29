@@ -26,8 +26,16 @@ if [[ -s .git/shallow ]]; then
   git fetch --unshallow
 fi
 
+echo 'Testing to see if we can update a tag on this repository.'
+git tag -f -m 'Test tag to confirm repository access' test-pointer HEAD
+git push -f origin test-pointer
+git push --delete origin test-pointer
+
+export ORIGINAL_GITHUB_TOKEN="$GITHUB_TOKEN"
+export ORIGINAL_HEADERS="$(git config --global credential.helper store)"
+
 unset GITHUB_TOKEN
-export GITHUB_TOKEN=$API_TOKEN_GITHUB
+export GITHUB_TOKEN="$API_TOKEN_GITHUB"
 
 # Fetch user information using the GitHub API
 user_info=$(gh api -H "Authorization: token $API_TOKEN_GITHUB" /user)
@@ -75,13 +83,19 @@ git remote add public "$UPSTREAM_REPO_REMOTE_URL"
 	git push --delete origin test-branch
 )
 
-echo 'Testing to see if we can update a tag on this repository.'
+# Delete the credentials file.
+rm ~/.git-credentials
+
+# Restore config
+unset GITHUB_TOKEN
+export GITHUB_TOKEN="$ORIGINAL_GITHUB_TOKEN"
+git config http.https://github.com/.extraheader "$ORIGINAL_HEADERS"
+
+echo 'Testing to see if we can STILL update a tag on this repository.'
 git tag -f -m 'Test tag to confirm repository access' test-pointer HEAD
 git push -f origin test-pointer
 git push --delete origin test-pointer
 
-# Delete the credentials file.
-rm ~/.git-credentials
 git config --global --unset user.email
 git config --global --unset user.name
 git remote remove public
