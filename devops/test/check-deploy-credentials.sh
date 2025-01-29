@@ -38,13 +38,8 @@ git remote add public "$UPSTREAM_REPO_REMOTE_URL"
 	echo 'Creating a test branch to check our credentials access'
 	git checkout -B test-branch
 
-	echo 'Creating a test tag to check our credentials access'
-	git tag -f -m 'Test tag to confirm repository access' test-pointer HEAD
-
 	echo 'Testing to see if we can update a tag on pantheon-upstreams/drupal-composer-managed'
 	git push -f origin test-branch
-	git push -f origin test-pointer
-	git push --delete origin test-pointer
 	git push --delete origin test-branch
 )
 
