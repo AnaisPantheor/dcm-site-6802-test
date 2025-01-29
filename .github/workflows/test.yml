@@ -89,8 +89,8 @@ jobs:
       - name: Check commits
         run: devops/test/check-commits.sh
 
-  check-credentials:
-    name: Confirm that our credentials have the access needed to update drupal-composer-managed in both pantheon-systems and pantheon-upstreams orgs
+  check-upstream-credentials:
+    name: Confirm that our credentials have the access needed to update pantheon-upstreams/drupal-composer-managed
     runs-on: ubuntu-latest
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -99,8 +99,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Check credentials
-        run: bash ${{ github.workspace }}/devops/test/check-credentials.sh
+      - name: Check credentials to access pantheon-upstreams/drupal-composer-managed
+        run: bash ${{ github.workspace }}/devops/test/check-upstream-credentials.sh
+
+  check-self-credentials:
+    name: Confirm that our credentials have the access needed to update pantheon-systems/drupal-composer-managed
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check credentials to access pantheon-systems/drupal-composer-managed
+        run: bash ${{ github.workspace }}/devops/test/check-self-credentials.sh
 
   test-deploy:
     name: Test the deploy scripts

@@ -34,7 +34,7 @@ jobs:
   deploy-public-upstream:
     name: Deploy from pantheon-systems/drupal-composer-managed to pantheon-upstreams/drupal-composer-managed
     runs-on: ubuntu-latest
-    needs: check-credentials
+    needs: [check-upstream-credentials, check-self-credentials]
     env:
       API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
     steps:
@@ -44,15 +44,39 @@ jobs:
       - name: Run Deploy Script public upstream
         run: bash ${{ github.workspace }}/devops/scripts/deploy-public-upstream.sh
 
-  check-credentials:
-    name: Confirm that our credentials have the access needed to update drupal-composer-managed in both pantheon-systems and pantheon-upstreams orgs
+  update-release-pointer:
+    name: Deploy from pantheon-systems/drupal-composer-managed to pantheon-upstreams/drupal-composer-managed
     runs-on: ubuntu-latest
+    needs: deploy-public-upstream
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Update the release-pointer tag
+        run: bash ${{ github.workspace }}/devops/scripts/update-release-pointer.sh
+
+  check-upstream-credentials:
+    name: Confirm that our credentials have the access needed to update pantheon-upstreams/drupal-composer-managed
+    runs-on: ubuntu-latest
+    env:
       API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Check credentials
-        run: bash ${{ github.workspace }}/devops/test/check-credentials.sh
+      - name: Check credentials to access pantheon-upstreams/drupal-composer-managed
+        run: bash ${{ github.workspace }}/devops/test/check-upstream-credentials.sh
+
+  check-self-credentials:
+    name: Confirm that our credentials have the access needed to update pantheon-systems/drupal-composer-managed
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check credentials to access pantheon-systems/drupal-composer-managed
+        run: bash ${{ github.workspace }}/devops/test/check-self-credentials.sh

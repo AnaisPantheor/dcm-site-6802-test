@@ -1,8 +1,10 @@
 #!/bin/bash
 
-# This script ensures that we can modify the target repository
-# and also tests to see whether we can update tags (e.g. the
-# release pointer) in the source repository
+# This script ensures that we can modify the repository that
+# is the target of the deploy-public-upstream job, which is
+# to say, pantheon-upstreams/drupal-composer-managed. This
+# test is done on every PR, so that we know in advance of doing
+# a deploy that our credentials are valid.
 
 if [ -z "${GITHUB_REF:-}" ]; then
 	echo "This script is only intended for use in a Github workflow"
@@ -25,16 +27,6 @@ fi
 if [[ -s .git/shallow ]]; then
   git fetch --unshallow
 fi
-
-echo 'Testing to see if we can update a tag on this repository.'
-git tag -f -m 'Test tag to confirm repository access' test-pointer HEAD
-git push -f origin test-pointer
-git push --delete origin test-pointer
-
-set -x
-
-ORIGINAL_GITHUB_TOKEN="$GITHUB_TOKEN"
-ORIGINAL_HEADERS="$(git config http.https://github.com/.extraheader)"
 
 unset GITHUB_TOKEN
 export GITHUB_TOKEN="$API_TOKEN_GITHUB"
@@ -66,6 +58,11 @@ fi
 git remote add public "$UPSTREAM_REPO_REMOTE_URL"
 
 (
+	# We clone a copy of the pantheon-upstreams/drupal-composer-managed 
+	# because we need to push a branch that does not have any of the 
+	# .github/workflows from pantheon-systems/drupal-composer-managed,
+	# because we don't have (or need) permissions to affect workflows
+	# with these credentials.
 	git clone "$UPSTREAM_REPO_REMOTE_URL" /tmp/upstreams-drupal-composer-managed
 	cd /tmp/upstreams-drupal-composer-managed
 
@@ -84,17 +81,6 @@ git remote add public "$UPSTREAM_REPO_REMOTE_URL"
 
 # Delete the credentials file.
 rm ~/.git-credentials
-
-# Restore config
-unset GITHUB_TOKEN
-export GITHUB_TOKEN="$ORIGINAL_GITHUB_TOKEN"
-git config http.https://github.com/.extraheader "$ORIGINAL_HEADERS"
-git config --global --unset-all credential.helper
-
-echo 'Testing to see if we can STILL update a tag on this repository.'
-git tag -f -m 'Test tag to confirm repository access' test-pointer HEAD
-git push -f origin test-pointer
-git push --delete origin test-pointer
 
 git config --global --unset user.email
 git config --global --unset user.name
