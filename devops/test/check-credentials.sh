@@ -31,11 +31,11 @@ git tag -f -m 'Test tag to confirm repository access' test-pointer HEAD
 git push -f origin test-pointer
 git push --delete origin test-pointer
 
-export ORIGINAL_GITHUB_TOKEN="$GITHUB_TOKEN"
-export ORIGINAL_HEADERS="$(git config --global credential.helper store)"
+ORIGINAL_GITHUB_TOKEN="$GITHUB_TOKEN"
+ORIGINAL_HEADERS="$(git config --global credential.helper store)"
 
 unset GITHUB_TOKEN
-export GITHUB_TOKEN="$API_TOKEN_GITHUB"
+GITHUB_TOKEN="$API_TOKEN_GITHUB"
 
 # Fetch user information using the GitHub API
 user_info=$(gh api -H "Authorization: token $API_TOKEN_GITHUB" /user)
