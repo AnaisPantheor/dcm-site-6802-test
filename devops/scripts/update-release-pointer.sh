@@ -16,18 +16,6 @@ git config --global user.name "Pantheon Automation"
 
 set -euo pipefail
 
-# We must un-shallow the repository first TODO: Probably we do not?
-if ! git show-ref --verify refs/heads/default 2>/dev/null; then
-  (
-    git fetch origin default:refs/remotes/origin/default
-    git checkout -b default origin/default
-    git checkout -
-  )
-fi
-if [[ -s .git/shallow ]]; then
-  git fetch --unshallow
-fi
-
 # update the release-pointer
 git tag -f -m 'Last commit set on upstream repo' release-pointer HEAD
 
