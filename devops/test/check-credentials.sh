@@ -35,7 +35,7 @@ ORIGINAL_GITHUB_TOKEN="$GITHUB_TOKEN"
 ORIGINAL_HEADERS="$(git config --global credential.helper store)"
 
 unset GITHUB_TOKEN
-GITHUB_TOKEN="$API_TOKEN_GITHUB"
+export GITHUB_TOKEN="$API_TOKEN_GITHUB"
 
 # Fetch user information using the GitHub API
 user_info=$(gh api -H "Authorization: token $API_TOKEN_GITHUB" /user)
