@@ -89,7 +89,7 @@ jobs:
       - name: Check commits
         run: devops/test/check-commits.sh
 
-  check-upstream-credentials:
+  check-deploy-credentials:
     name: Confirm that our credentials have the access needed to update pantheon-upstreams/drupal-composer-managed
     runs-on: ubuntu-latest
     env:
@@ -100,7 +100,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Check credentials to access pantheon-upstreams/drupal-composer-managed
-        run: bash ${{ github.workspace }}/devops/test/check-upstream-credentials.sh
+        run: bash ${{ github.workspace }}/devops/test/check-deploy-credentials.sh
 
   check-self-credentials:
     name: Confirm that our credentials have the access needed to update pantheon-systems/drupal-composer-managed
