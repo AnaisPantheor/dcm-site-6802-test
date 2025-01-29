@@ -15,6 +15,9 @@ jobs:
     runs-on: ubuntu-latest
     needs: deploy-public-upstream
     strategy:
+      # deploy-drupal-cms-start-state.sh has to run after deploy-d11-start-state.sh
+      # Once we fix this, we could remove max-parallel.
+      max-parallel: 1
       matrix:
         deploy-config:
           - { name: "Drupal 10 Composer Managed", script: "deploy-d10-start-state.sh" }
