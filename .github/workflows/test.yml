@@ -2,10 +2,6 @@ name: "Tests"
 on:
   push
 
-permissions:
-  pull-requests: write
-  contents: write
-
 jobs:
   lint-cs:
     name: Lint & Code Sniff
@@ -105,6 +101,9 @@ jobs:
   check-self-credentials:
     name: Confirm that our credentials have the access needed to update pantheon-systems/drupal-composer-managed
     runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+      contents: write
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
