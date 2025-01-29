@@ -1,10 +1,12 @@
 #!/bin/bash
 
-# This script ensures that we can modify the repository that
-# this project is stored in (pantheon-systems/drupal-composer-managed).
-# We only need to modify our own repository to update the release
-# pointer. We check to ensure this is possible on every PR so that
-# we know in advance of doing a deploy that our credentials are valid.
+# This script runs after deploy-public-upstream.sh deploys all
+# deployable commits between the release-pointer and HEAD to
+# pantheon-upstreams/drupal-composer-managed. It is the
+# responsibility of this script to update the release-pointer
+# to the current HEAD commit, so that the next deploy will
+# consider only the new incremental commits that happen after
+# this deploy.
 
 if [ -z "${GITHUB_REF:-}" ]; then
 	echo "This script is only intended for use in a Github workflow"
