@@ -32,7 +32,8 @@ git push -f origin test-pointer
 git push --delete origin test-pointer
 
 ORIGINAL_GITHUB_TOKEN="$GITHUB_TOKEN"
-ORIGINAL_HEADERS="$(git config --global credential.helper store)"
+ORIGINAL_HEADERS="$(git config --global http.https://github.com/.extraheader)"
+ORIGINAL_HELPER="$(git config --global credential.helper)"
 
 unset GITHUB_TOKEN
 export GITHUB_TOKEN="$API_TOKEN_GITHUB"
@@ -90,6 +91,7 @@ rm ~/.git-credentials
 unset GITHUB_TOKEN
 export GITHUB_TOKEN="$ORIGINAL_GITHUB_TOKEN"
 git config http.https://github.com/.extraheader "$ORIGINAL_HEADERS"
+git config credential.helper "$ORIGINAL_HELPER"
 
 echo 'Testing to see if we can STILL update a tag on this repository.'
 git tag -f -m 'Test tag to confirm repository access' test-pointer HEAD
