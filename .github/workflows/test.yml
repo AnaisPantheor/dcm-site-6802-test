@@ -89,7 +89,6 @@ jobs:
     name: Confirm that our credentials have the access needed to update pantheon-upstreams/drupal-composer-managed
     runs-on: ubuntu-latest
     env:
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
     steps:
       - name: Checkout
@@ -102,10 +101,8 @@ jobs:
     name: Confirm that our credentials have the access needed to update pantheon-systems/drupal-composer-managed
     runs-on: ubuntu-latest
     permissions:
-      pull-requests: write
       contents: write
     env:
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
     steps:
       - name: Checkout
