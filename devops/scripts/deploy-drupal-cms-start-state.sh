@@ -94,7 +94,7 @@ fi
 # commit changes to any tracked file that changed,
 # and any untracked file or files we explicitly add.
 git add recipes
-git commit --amend -am "Create new sites with Drupal CMS" --author='Pantheon Automation <bot@getpantheon.com>'
+git commit -am "Create new sites with Drupal CMS" --author='Pantheon Automation <bot@getpantheon.com>'
 
 # We need to rewrite history on the Drupal CMS upstream to keep the commit SHAs the same,
 # so that newly created sites don't see the diverged commits from the D9 upstream as
