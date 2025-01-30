@@ -1,6 +1,8 @@
 name: "Tests"
 on:
-  push
+  push:
+    branches-ignore:
+      - release
 
 jobs:
   lint-cs:
