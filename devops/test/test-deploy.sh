@@ -172,6 +172,9 @@ function drupal_cms_assertions {
 	grep 'include \\Pantheon\\Integrations\\Assets::dir() . "/settings.pantheon.php";' web/sites/default/settings.php
 	grep -v 'include __DIR__ . "/settings.pantheon.php"' web/sites/default/settings.php
 
+	# SHOULD have a reference to services.pantheon.production.yml in settings.php
+	grep 'services.pantheon.production.yml' web/sites/default/settings.php
+
 	# Should include Pantheon Advanced Page Cache
 	grep 'pantheon_advanced_page_cache' composer.json
 
@@ -190,6 +193,9 @@ function drupal_11_assertions {
 	# Should NOT have a settings.php file that calls Assets::dir, SHOULD include settings.php from within the same directory
 	grep -v 'include \\Pantheon\\Integrations\\Assets::dir() . "/settings.pantheon.php";' web/sites/default/settings.php
 	grep 'include __DIR__ . "/settings.pantheon.php"' web/sites/default/settings.php
+
+	# Should NOT have a reference to services.pantheon.production.yml in settings.php
+	grep -v 'services.pantheon.production.yml' web/sites/default/settings.php
 }
 
 function drupal_10_assertions {
@@ -203,6 +209,9 @@ function drupal_10_assertions {
 	# Should NOT have a settings.php file that calls Assets::dir, SHOULD include settings.php from within the same directory
 	grep -v 'include \\Pantheon\\Integrations\\Assets::dir() . "/settings.pantheon.php";' web/sites/default/settings.php
 	grep 'include __DIR__ . "/settings.pantheon.php"' web/sites/default/settings.php
+
+	# Should NOT have a reference to services.pantheon.production.yml in settings.php
+	grep -v 'services.pantheon.production.yml' web/sites/default/settings.php
 }
 
 run_tests
