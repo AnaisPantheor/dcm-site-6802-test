@@ -91,8 +91,8 @@ composer run-script pre-update-cmd
 composer update
 
 # TEMPORARY: Eventually, this step will be part of the post-update-cmd script. 
-# Doing it twice is innocuous, though, so removing the line below once it is
-# no longer necessary is nice, but will not cause problems if omitted.
+# This line may and should be removed once that happens, although it won't
+# cause a problem if it is retained.
 php -r 'include "vendor/autoload.php"; \Pantheon\Integrations\Utils::useSettingsFromVendor("web/sites/default"); 
 Pantheon\Integrations\Utils::removePantheonScaffolding("composer.json");'
 
