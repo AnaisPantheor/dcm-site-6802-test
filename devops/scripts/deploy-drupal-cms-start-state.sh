@@ -82,8 +82,19 @@ git add web/profiles
 
 echo "Apply pre-update changes"
 
-# apply transformations coded into our pre-update-cmd script
+# First, apply transformations coded into our pre-update-cmd script,
+# which also adds the post-update-cmd script.
 composer run-script pre-update-cmd
+
+# Next, we run a full 'composer update', so that the post-update
+# command can run with all dependencies loaded.
+composer update
+
+# TEMPORARY: Eventually, this step will be part of the post-update-cmd script. 
+# Doing it twice is innocuous, though, so removing the line below once it is
+# no longer necessary is nice, but will not cause problems if omitted.
+php -r 'include "vendor/autoload.php"; \Pantheon\Integrations\Utils::useSettingsFromVendor("web/sites/default"); 
+Pantheon\Integrations\Utils::removePantheonScaffolding("composer.json");'
 
 # Set up user name and email if running under automation
 if [ -n "${CI+x}" ] ; then

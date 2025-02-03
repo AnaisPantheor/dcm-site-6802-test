@@ -168,6 +168,10 @@ function drupal_cms_assertions {
 	# Should require Drupal ^11
 	grep '"drupal/core-recommended": "^11' composer.json
 
+	# SHOULD have a settings.php file that calls Assets::dir, should NOT include settings.php from within the same directory
+	grep 'include \\Pantheon\\Integrations\\Assets::dir() . "/settings.pantheon.php";' web/sites/default/settings.php
+	grep -v 'include __DIR__ . "/settings.pantheon.php"' web/sites/default/settings.php
+
 	# Should include Pantheon Advanced Page Cache
 	grep 'pantheon_advanced_page_cache' composer.json
 
@@ -182,6 +186,10 @@ function drupal_11_assertions {
 
 	# Should require Drupal ^11
 	grep '"drupal/core-recommended": "^11' composer.json
+
+	# Should NOT have a settings.php file that calls Assets::dir, SHOULD include settings.php from within the same directory
+	grep -v 'include \\Pantheon\\Integrations\\Assets::dir() . "/settings.pantheon.php";' web/sites/default/settings.php
+	grep 'include __DIR__ . "/settings.pantheon.php"' web/sites/default/settings.php
 }
 
 function drupal_10_assertions {
@@ -191,6 +199,10 @@ function drupal_10_assertions {
 
 	# Should require Drupal ^10
 	grep '"drupal/core-recommended": "^10' composer.json
+
+	# Should NOT have a settings.php file that calls Assets::dir, SHOULD include settings.php from within the same directory
+	grep -v 'include \\Pantheon\\Integrations\\Assets::dir() . "/settings.pantheon.php";' web/sites/default/settings.php
+	grep 'include __DIR__ . "/settings.pantheon.php"' web/sites/default/settings.php
 }
 
 run_tests
