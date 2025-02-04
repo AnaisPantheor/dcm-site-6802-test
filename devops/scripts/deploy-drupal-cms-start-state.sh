@@ -91,7 +91,7 @@ composer run-script pre-update-cmd
 composer update
 
 # TEMPORARY: Eventually, this step will be part of the post-update-cmd script. 
-# This line may and should be removed once that happens, although it won't
+# TODO: This line may and should be removed once that happens, although it won't
 # cause a problem if it is retained.
 php -r 'include "vendor/autoload.php"; \Pantheon\Integrations\Utils::useSettingsFromVendor("web/sites/default"); 
 Pantheon\Integrations\Utils::removePantheonScaffolding("composer.json");'

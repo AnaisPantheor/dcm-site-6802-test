@@ -21,8 +21,7 @@ function downloadStarshotStarterFiles() {
 function modifyStarshotComposerJsonFile() {
   // Restore Pantheon customizations
   passthru('composer config repositories.upstream-configuration path upstream-configuration');
-  // TEMPORARY: drupal-integrations:dev-fix-relative-paths instead of ^11
-  passthru('composer require --no-install --no-update pantheon-upstreams/upstream-configuration:dev-main pantheon-systems/drupal-integrations:dev-fix-relative-paths drupal/pantheon_advanced_page_cache:^2.3.1');
+  passthru('composer require --no-install --no-update pantheon-upstreams/upstream-configuration:dev-main pantheon-systems/drupal-integrations:^11.1 drupal/pantheon_advanced_page_cache:^2.3.1');
   passthru('composer config extra.installer-paths --json --merge \'{"web/private/scripts/quicksilver/{$name}/": ["type:quicksilver-script"]}\'');
   passthru('composer config extra.drupal-scaffold --json --merge \'{"allowed-packages": ["pantheon-systems/drupal-integrations"],"file-mapping": {"[project-root]/.editorconfig": false, "[project-root]/pantheon.upstream.yml": false, "[project-root]/.gitattributes": false}}\'');
   passthru('composer config allow-plugins.dealerdirect/phpcodesniffer-composer-installer true');
