@@ -31,6 +31,7 @@ class InstallSiteTest extends TestCase {
     $this->assertProcessSuccessful($process);
     $this->assertStringContainsString('8.2.', $process->getOutput());
 
+    $process = $this->composer('install', []);
     $process = $this->composer('info', ['drupal/*']);
     $this->assertProcessSuccessful($process);
     $this->assertMatchesRegularExpression('#drupal/core-recommended *9#', $process->getOutput());
