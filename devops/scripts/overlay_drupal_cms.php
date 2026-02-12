@@ -9,7 +9,7 @@ function downloadStarshotStarterFiles() {
   $starshotTmp = "/tmp/starshot-" . uniqid('', TRUE);
 
   // Put Starshot files in place.
-  passthru('composer create-project drupal/cms:^1 --no-cache --no-install ' . $starshotTmp);
+  passthru('composer create-project drupal/cms:^2 --no-cache --no-install ' . $starshotTmp);
   if (!is_dir(dirname($cmsInstallerPath))) {
     mkdir(dirname($cmsInstallerPath));
   }
