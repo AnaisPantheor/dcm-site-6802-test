@@ -86,6 +86,7 @@ function run_tests {
 	fixtures=(
 		"deploy-d10-start-state.sh https://github.com/pantheon-upstreams/drupal-10-composer-managed.git drupal_10_assertions"
 		"deploy-d11-start-state.sh https://github.com/pantheon-upstreams/drupal-11-composer-managed.git drupal_11_assertions"
+		"deploy-d12-start-state.sh https://github.com/pantheon-upstreams/drupal-12-composer-managed.git drupal_12_assertions"
 		"deploy-drupal-cms-start-state.sh https://github.com/pantheon-upstreams/drupal-cms-composer-managed.git drupal_cms_assertions"
 	)
 
@@ -192,6 +193,22 @@ function drupal_11_assertions {
 
 	# Should require Drupal ^11
 	grep '"drupal/core-recommended": "^11' composer.json
+
+	# Should NOT have a settings.php file that calls Assets::dir, SHOULD include settings.php from within the same directory
+	grep -v 'include \\Pantheon\\Integrations\\Assets::dir() . "/settings.pantheon.php";' web/sites/default/settings.php
+	grep 'include __DIR__ . "/settings.pantheon.php"' web/sites/default/settings.php
+
+	# Should NOT have a reference to services.pantheon.production.yml in settings.php
+	grep -v 'services.pantheon.production.yml' web/sites/default/settings.php
+}
+
+function drupal_12_assertions {
+	echo "drupal_12_assertions"
+
+	common_assertions
+
+	# Should require Drupal ^12
+	grep '"drupal/core-recommended": "^12' composer.json
 
 	# Should NOT have a settings.php file that calls Assets::dir, SHOULD include settings.php from within the same directory
 	grep -v 'include \\Pantheon\\Integrations\\Assets::dir() . "/settings.pantheon.php";' web/sites/default/settings.php

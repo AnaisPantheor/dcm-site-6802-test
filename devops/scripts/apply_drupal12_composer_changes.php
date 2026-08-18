@@ -1,0 +1,69 @@
+<?php
+
+/**
+ * @file
+ * Update pantheon.upstream.yml and composer.json for Drupal 12.
+ */
+
+$pantheonYmlContents = file_get_contents("pantheon.upstream.yml");
+
+print "Update pantheon.upstream.yml php_version to 8.5\n";
+$pantheonYmlContents = preg_replace('#^\s*php_version:.*#m', 'php_version: 8.5', $pantheonYmlContents);
+
+print "Update pantheon.upstream.yml database to MySQL 8.4\n";
+$pantheonYmlContents = preg_replace('#^database:\s*\n\s*version:.*#m', "database:\n  type: mysql\n  version: 8.4", $pantheonYmlContents);
+
+file_put_contents("pantheon.upstream.yml", $pantheonYmlContents);
+
+
+// Update composer.json
+$composerJsonContents = file_get_contents("composer.json");
+$composerJson = json_decode($composerJsonContents, TRUE);
+$originalComposerJson = $composerJson;
+
+if ($composerJson["require"]["drupal/core-composer-scaffold"] != "^12") {
+  print "Update drupal/core-composer-scaffold to ^12\n";
+  $composerJson["require"]["drupal/core-composer-scaffold"] = "^12";
+}
+
+if ($composerJson["require"]["drupal/core-recommended"] != "^12") {
+  print "Update drupal/core-recommended to ^12\n";
+  $composerJson["require"]["drupal/core-recommended"] = "^12";
+}
+
+if ($composerJson["require"]["pantheon-systems/drupal-integrations"] != "^12") {
+  print "Update pantheon-systems/drupal-integrations to ^12\n";
+  $composerJson["require"]["pantheon-systems/drupal-integrations"] = "^12";
+}
+
+if ($composerJson["require"]["drush/drush"] != "^14") {
+  print "Update drush/drush to ^14\n";
+  $composerJson["require"]["drush/drush"] = "^14";
+}
+
+if ($composerJson["require-dev"]["drupal/core-dev"] != "^12") {
+  print "Update drupal/core-dev to ^12\n";
+  $composerJson["require-dev"]["drupal/core-dev"] = "^12";
+}
+
+if ($composerJson["config"]["platform"]["php"] != "8.5.9") {
+  print "Update php to 8.5.9\n";
+  $composerJson["config"]["platform"]["php"] = "8.5.9";
+}
+
+// TODO: Remove once Drupal 12, pantheon-systems/drupal-integrations, and
+// drush/drush all have stable releases.
+if ($composerJson["minimum-stability"] != "dev") {
+  print "Update minimum-stability to dev\n";
+  $composerJson["minimum-stability"] = "dev";
+}
+
+// Allow symfony/runtime plugin (required by Drupal 11.4+)
+if (!isset($composerJson["config"]["allow-plugins"]["symfony/runtime"])) {
+  print "Allow symfony/runtime plugin\n";
+  $composerJson["config"]["allow-plugins"]["symfony/runtime"] = TRUE;
+}
+
+// Write the updated composer.json file
+$prettyJson = json_encode($composerJson, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+file_put_contents("composer.json", $prettyJson . PHP_EOL);
