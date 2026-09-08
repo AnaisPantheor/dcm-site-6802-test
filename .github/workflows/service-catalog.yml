@@ -15,6 +15,8 @@ permissions:
 
 jobs:
 #   docs:
-#     uses: pantheon-systems/service-catalog/.github/workflows/docs-like-code.yaml@main
+#     uses: pantheon-systems/service-catalog/.github/workflows/docs-like-code.yaml@32b1ec7e3c6aad745b16aea4816cdd756368a062  # main 2026-02-26T14:19:18Z
   catalog-upload:
-    uses: pantheon-systems/service-catalog/.github/workflows/catalog-upload.yaml@main
+    # This SHA is allowlisted in the pantheon-service-catalog WIF pool; it matches the
+    # pin in service-catalog.yaml in this repo.
+    uses: pantheon-systems/service-catalog/.github/workflows/catalog-upload.yaml@32b1ec7e3c6aad745b16aea4816cdd756368a062  # main 2026-02-26T14:19:18Z

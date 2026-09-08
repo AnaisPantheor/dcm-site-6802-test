@@ -28,7 +28,7 @@ jobs:
       API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Run Deploy Script for ${{ matrix.deploy-config.name }}
         run: bash ${{ github.workspace }}/devops/scripts/${{ matrix.deploy-config.script }}
@@ -41,7 +41,7 @@ jobs:
       API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Run Deploy Script public upstream
         run: bash ${{ github.workspace }}/devops/scripts/deploy-public-upstream.sh
@@ -52,7 +52,7 @@ jobs:
     needs: deploy-public-upstream
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Update the release-pointer tag
         run: bash ${{ github.workspace }}/devops/scripts/update-release-pointer.sh
@@ -64,7 +64,7 @@ jobs:
       API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Check credentials to access pantheon-upstreams/drupal-composer-managed
         run: bash ${{ github.workspace }}/devops/test/check-deploy-credentials.sh
@@ -74,7 +74,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Check credentials to access pantheon-systems/drupal-composer-managed
         run: bash ${{ github.workspace }}/devops/test/check-self-credentials.sh
