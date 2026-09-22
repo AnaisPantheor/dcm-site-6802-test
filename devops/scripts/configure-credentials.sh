@@ -1,27 +1,46 @@
 #!/bin/bash
 # Source this script to configure authentication credentials for
 # pushing to the pantheon-upstreams/drupal-composer-managed repository (& etc.)
+#
+# API_TOKEN_GITHUB must hold a GitHub App installation token, minted by
+# pantheon-systems/action-generate-github-app-token in the calling workflow.
+# Installation tokens expire after one hour.
 
-# The GITHUB_TOKEN is required for gh cli to work. In this case, we're just setting it to the previously set API_TOKEN_GITHUB secret, since GitHub won't actually let us use GITHUB_TOKEN as a secret.
+# The gh cli reads GITHUB_TOKEN, but GitHub disallows that as a secret name, so
+# the token arrives as API_TOKEN_GITHUB.
 unset GITHUB_TOKEN
 export GITHUB_TOKEN=$API_TOKEN_GITHUB
 
-# Fetch user information using the GitHub API
-user_info=$(gh api -H "Authorization: token $API_TOKEN_GITHUB" /user)
+# Exported so the credential helper subshell below can read it.
+export API_TOKEN_GITHUB
 
-# Extract name and login
-export user_login
-export user_info
-user_name=$(echo "$user_info" | jq -r '.name')
-user_login=$(echo "$user_info" | jq -r '.login')
+# Supply credentials to git from the environment rather than writing them to
+# ~/.git-credentials or embedding them in remote URLs, both flagged in the
+# APPSEC-1218 review.
+#
+# x-access-token is the documented git-over-HTTPS username for an installation
+# token, which has no associated user.
+git config --global --unset-all credential.helper || true
+# Single quotes are deliberate: git stores the helper body verbatim and expands
+# it at request time, not when this script runs.
+# shellcheck disable=SC2016
+git config --global credential.helper \
+  '!f() { test "$1" = get && printf "username=x-access-token\npassword=%s\n" "${API_TOKEN_GITHUB}"; }; f'
 
-echo "Logged in as $user_name ($user_login) using the credentials from the \"API_TOKEN_GITHUB\" environment variable."
+echo "Authenticating as the drupal-composer-managed GitHub App installation."
 
-# Explicitly log in as the Pantheon Upstream user, rather than using the github-actions[bot].
-echo "Storing credentials for $user_login in ~/.git-credentials"
-git config --global credential.helper store
-echo "https://${user_login}:${API_TOKEN_GITHUB}@github.com" > ~/.git-credentials
-
-# Explicitly unset the Git http headers. Pushing without unsetting the default headers causes authentication to fail. See: https://github.com/pantheon-systems/drupal-composer-managed/pull/44
+# Drop the credentials actions/checkout configured for this repository: they
+# authenticate as GITHUB_TOKEN, which cannot reach pantheon-upstreams, and they
+# take precedence over the helper above. See:
+# https://github.com/pantheon-systems/drupal-composer-managed/pull/44
+#
+# actions/checkout may store credentials in either location. Clear both;
+# a missing one just exits 5, which won't abort this under `set -e`.
 echo "Unsetting Git http headers"
-git config --unset-all http.https://github.com/.extraheader
+git config --unset-all http.https://github.com/.extraheader || true
+
+echo "Removing checkout credential includes"
+git config --local --name-only --get-regexp '^includeif\.gitdir:.*\.path$' 2>/dev/null \
+  | while read -r key; do
+      git config --local --unset-all "$key" || true
+    done

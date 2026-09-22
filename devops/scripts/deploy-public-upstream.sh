@@ -26,8 +26,8 @@ if [ -z "$UPSTREAM_REPO_REMOTE_URL" ] ; then
 
   . devops/scripts/configure-credentials.sh
 
-  # Use the login variables from configure-credentials in the URL
-  export UPSTREAM_REPO_REMOTE_URL="${1:-https://${user_login}:${API_TOKEN_GITHUB}@github.com/pantheon-upstreams/drupal-composer-managed.git}"
+  # No credentials in the URL; configure-credentials.sh supplies them.
+  export UPSTREAM_REPO_REMOTE_URL="${1:-https://github.com/pantheon-upstreams/drupal-composer-managed.git}"
 fi
 
 # Remove "public" remote if it exists; ignore errors if it does not.
@@ -109,10 +109,6 @@ git checkout -
 # release-pointer needs to be moved to the end of the branch we started on,
 # but only if we're deploying to the production public upstream.
 if [ "${DEPLOY_TARGET:-}" = "production" ]; then
-
-  # Delete the credentials file.
-  rm ~/.git-credentials
-
   git config --global --unset user.email
   git config --global --unset user.name
 fi

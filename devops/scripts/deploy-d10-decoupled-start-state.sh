@@ -2,34 +2,11 @@
 
 # This script is pretty tailored to assuming it's running a fresh git clone.
 
-# The GITHUB_TOKEN is required for gh cli to work. In this case, we're just setting it to the previously set API_TOKEN_GITHUB secret, since GitHub won't actually let us use GITHUB_TOKEN as a secret.
-unset GITHUB_TOKEN
-export GITHUB_TOKEN=$API_TOKEN_GITHUB
+# Configure GitHub App credentials for the pushes below.
+. devops/scripts/configure-credentials.sh
 
-# Check github authentication; ignore status code 1 returned from this command
-ssh -T git@github.com
-
-# Fetch user information using the GitHub API
-user_info=$(gh api /user)
-
-# Extract name and login
-user_name=$(echo "$user_info" | jq -r '.name')
-user_login=$(echo "$user_info" | jq -r '.login')
-
-echo "Logged in as $user_name ($user_login) using the \"Drupal Composer Managed\" legacy, non-expiring token."
-
-# Use the login in the URL
-export UPSTREAM_REPO_REMOTE_URL="${2:-https://${user_login}:${API_TOKEN_GITHUB}@github.com/pantheon-upstreams/drupal-composer-managed.git}"
-export DRUPAL_10_REPO_REMOTE_URL="${1:-https://${user_login}:${API_TOKEN_GITHUB}@github.com/pantheon-upstreams/decoupled-drupal-10-composer-managed.git}"
-
-# Explicitly log in as the Pantheon Upstream user, rather than using the github-actions[bot].
-echo "Storing credentials for $user_login in ~/.git-credentials"
-git config --global credential.helper store
-echo "https://${user_login}:${API_TOKEN_GITHUB}@github.com" > ~/.git-credentials
-
-# Explicitly unset the Git http headers. Pushing without unsetting the default headers causes authentication to fail. See: https://github.com/pantheon-systems/drupal-composer-managed/pull/44
-echo "Unsetting Git http headers"
-git config --unset-all http.https://github.com/.extraheader
+export UPSTREAM_REPO_REMOTE_URL="${2:-https://github.com/pantheon-upstreams/drupal-composer-managed.git}"
+export DRUPAL_10_REPO_REMOTE_URL="${1:-https://github.com/pantheon-upstreams/decoupled-drupal-10-composer-managed.git}"
 
 # Fail fast on any future errors.
 set -euo pipefail
@@ -100,7 +77,5 @@ git commit -am "Create new sites with Drupal 10" --author='Pantheon Automation <
 # updates it needs to apply
 git push --force drupal-10-start drupal-10:main
 
-# Delete the credentials file.
-rm ~/.git-credentials
 git config --unset user.email
 git config --unset user.name

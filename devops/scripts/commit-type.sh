@@ -15,6 +15,7 @@ function identify_commit_type() {
               $path =~ ^.circleci/ || \
               $path =~ ^devops/ || \
               $path =~ ^.github/ || \
+              $path =~ ^docs/ || \
               $path == "catalog-info.yaml" || \
               $path == "phpcs.xml" || \
               $path == "CODEOWNERS" || \

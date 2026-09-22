@@ -16,6 +16,10 @@ fi
 git config --global user.email "bot@getpantheon.com"
 git config --global user.name "Pantheon Automation"
 
+# Authenticate as the GitHub App rather than the GITHUB_TOKEN actions/checkout
+# configured; the tag push below goes through the credential helper this sets up.
+. devops/scripts/configure-credentials.sh
+
 set -euo pipefail
 
 # update the release-pointer

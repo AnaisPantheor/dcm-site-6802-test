@@ -8,6 +8,8 @@ on:
 
 permissions:
   contents: write
+  # Required for OIDC authentication to GCP (WIF) when fetching GSM secrets.
+  id-token: write
 
 jobs:
   deploy-to-start-state:
@@ -24,26 +26,41 @@ jobs:
           - { name: "Drupal 11 Composer Managed", script: "deploy-d11-start-state.sh" }
           - { name: "Drupal 10 Decoupled", script: "deploy-d10-decoupled-start-state.sh" }
           - { name: "Drupal CMS (Starshot)", script: "deploy-drupal-cms-start-state.sh" }
-    env:
-      API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # Minted per job rather than passed via job outputs: outputs are not
+      # masked, and a one-hour token can expire before the last job runs.
+      - name: Generate GitHub App token
+        id: app-token
+        uses: pantheon-systems/action-generate-github-app-token@347aac8d71d94a47e071734d20323f7717734398 # v2.0.0
+        with:
+          secret_name: drupal-composer-managed-app
+          gsm_env: prod
+
       - name: Run Deploy Script for ${{ matrix.deploy-config.name }}
+        env:
+          API_TOKEN_GITHUB: ${{ steps.app-token.outputs.token }}
         run: bash ${{ github.workspace }}/devops/scripts/${{ matrix.deploy-config.script }}
 
   deploy-public-upstream:
     name: Deploy from pantheon-systems/drupal-composer-managed to pantheon-upstreams/drupal-composer-managed
     runs-on: ubuntu-latest
-    needs: [check-deploy-credentials, check-self-credentials]
-    env:
-      API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Generate GitHub App token
+        id: app-token
+        uses: pantheon-systems/action-generate-github-app-token@347aac8d71d94a47e071734d20323f7717734398 # v2.0.0
+        with:
+          secret_name: drupal-composer-managed-app
+          gsm_env: prod
+
       - name: Run Deploy Script public upstream
+        env:
+          API_TOKEN_GITHUB: ${{ steps.app-token.outputs.token }}
         run: bash ${{ github.workspace }}/devops/scripts/deploy-public-upstream.sh
 
   update-release-pointer:
@@ -54,27 +71,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Generate GitHub App token
+        id: app-token
+        uses: pantheon-systems/action-generate-github-app-token@347aac8d71d94a47e071734d20323f7717734398 # v2.0.0
+        with:
+          secret_name: drupal-composer-managed-app
+          gsm_env: prod
+
       - name: Update the release-pointer tag
+        env:
+          API_TOKEN_GITHUB: ${{ steps.app-token.outputs.token }}
         run: bash ${{ github.workspace }}/devops/scripts/update-release-pointer.sh
-
-  check-deploy-credentials:
-    name: Confirm that our credentials have the access needed to update pantheon-upstreams/drupal-composer-managed
-    runs-on: ubuntu-latest
-    env:
-      API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Check credentials to access pantheon-upstreams/drupal-composer-managed
-        run: bash ${{ github.workspace }}/devops/test/check-deploy-credentials.sh
-
-  check-self-credentials:
-    name: Confirm that our credentials have the access needed to update pantheon-systems/drupal-composer-managed
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Check credentials to access pantheon-systems/drupal-composer-managed
-        run: bash ${{ github.workspace }}/devops/test/check-self-credentials.sh
