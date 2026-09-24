@@ -1,13 +1,14 @@
+# Managed by github-terraform — do not edit manually
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
-  name: drupal-composer-managed
-  description: Auto-generated catalog info for pantheon-systems/drupal-composer-managed
+  name: "drupal-composer-managed"
+  description: "Pantheon platform's standard Drupal upstream, and recommended starter template for custom upstreams."
   annotations:
-    backstage.io/source-location: "url:https://github.com/pantheon-systems/drupal-composer-managed/blob/main/catalog-info.yaml"
-    backstage.io/techdocs-ref: dir:docs/
+    "backstage.io/source-location": "url:https://github.com/pantheon-systems/drupal-composer-managed/blob/main/catalog-info.yaml"
+    "backstage.io/techdocs-ref": "dir:docs/"
 spec:
-  type: library
-  lifecycle: mature
-  owner: site
+  type: "library"
+  lifecycle: "mature"
+  owner: "site-experience"
