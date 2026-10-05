@@ -29,7 +29,7 @@ class InstallSiteTest extends TestCase {
 
     $process = $this->composer('config', ['platform.php']);
     $this->assertProcessSuccessful($process);
-    $this->assertStringContainsString('8.2.', $process->getOutput());
+    $this->assertStringContainsString('8.3.', $process->getOutput());
 
     $process = $this->composer('install', []);
     $process = $this->composer('info', ['drupal/*']);
@@ -56,7 +56,7 @@ class InstallSiteTest extends TestCase {
 
     $process = $this->composer('config', ['platform.php']);
     $this->assertProcessSuccessful($process);
-    $this->assertStringContainsString('8.2.', $process->getOutput());
+    $this->assertStringContainsString('8.3.', $process->getOutput());
 
     $process = $this->composer('info', ['drupal/*']);
     $this->assertProcessSuccessful($process);

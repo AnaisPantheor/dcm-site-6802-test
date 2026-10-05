@@ -2,17 +2,8 @@
 
 /**
  * @file
- * Update pantheon.upstream.yml.
+ * Update composer.json.
  */
-
-$pantheonYmlContents = file_get_contents("pantheon.upstream.yml");
-
-
-print "Update pantheon.upstream.yml php_version to 8.2\n";
-$pantheonYmlContents = preg_replace('#^\s*php_version:.*#m', 'php_version: 8.2', $pantheonYmlContents);
-
-file_put_contents("pantheon.upstream.yml", $pantheonYmlContents);
-
 
 // Update composer.json
 $composerJsonContents = file_get_contents("composer.json");
