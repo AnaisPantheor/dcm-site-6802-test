@@ -2,6 +2,11 @@
 
 All notable changes specific to pantheon-upstreams/drupal-composer-managed are noted here.
 
+## Pantheon Update #7 - 2026-10-05
+
+### Changed
+- Upgraded PHP to 8.3
+
 ## Pantheon Update #6 - 2026-03-05
 
 ### Changed
