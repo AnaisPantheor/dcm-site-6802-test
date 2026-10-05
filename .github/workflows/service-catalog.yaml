@@ -7,15 +7,23 @@ on:
     branches:
       - main
       - master
-permissions:
-  contents: "read"
-  packages: "read"
-  id-token: "write"
+permissions: {}
 # Bump both refs together, and only to a SHA already allowlisted in the pantheon-service-catalog
 # WIF pool — an unlisted ref makes catalog-upload authenticate as `development`, not `production`.
 # Allowlist: https://github.com/pantheon-systems/gce-terraform/blob/master/projects/pantheon-wif/workload-identity-federation.tf
 jobs:
   docs:
+    # Permissions are granted per caller job, not at workflow level: zizmor's
+    # excessive-permissions rule (in the shared lint workflow) rejects workflow-level
+    # `id-token: write`. The reusable workflows need it for WIF auth.
+    permissions:
+      contents: "read"
+      packages: "read"
+      id-token: "write"
     uses: pantheon-systems/service-catalog/.github/workflows/docs-like-code.yaml@47257210613fc73794396fdfda68c91b12a9976a # main 2026-08-14T12:30:20Z
   catalog-upload:
+    permissions:
+      contents: "read"
+      packages: "read"
+      id-token: "write"
     uses: pantheon-systems/service-catalog/.github/workflows/catalog-upload.yaml@47257210613fc73794396fdfda68c91b12a9976a # main 2026-08-14T12:30:20Z
