@@ -5,13 +5,20 @@
  */
 
 function downloadStarshotStarterFiles() {
-  $cmsInstallerPath = "web/profiles/drupal_cms_installer";
+  // Since drupal/cms 2.1.0, the installer profile ships as a real Composer
+  // package (drupal/drupal_cms_installer), placed under profiles/contrib by
+  // the installer-paths mechanism.
+  $cmsInstallerPath = "web/profiles/contrib/drupal_cms_installer";
   $starshotTmp = "/tmp/starshot-" . uniqid('', TRUE);
 
   // Put Starshot files in place.
   passthru('composer create-project drupal/cms:^2 --no-cache --no-install ' . $starshotTmp);
+  // Install packages in a separate step, so the site templates stay listed in
+  // composer.json and every new site gets them.
+  passthru('composer --working-dir=' . escapeshellarg($starshotTmp) . ' install --no-cache');
+  // Since web/profiles does not exist, create the full path.
   if (!is_dir(dirname($cmsInstallerPath))) {
-    mkdir(dirname($cmsInstallerPath));
+    mkdir(dirname($cmsInstallerPath), recursive: TRUE);
   }
   rename("$starshotTmp/$cmsInstallerPath", $cmsInstallerPath);
   unlink('composer.json');

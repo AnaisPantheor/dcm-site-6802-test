@@ -179,7 +179,10 @@ function drupal_cms_assertions {
 	grep 'pantheon_advanced_page_cache' composer.json
 
 	# Should have a drupal_cms_installer profile
-	test -f web/profiles/drupal_cms_installer/drupal_cms_installer.info.yml
+	test -f web/profiles/contrib/drupal_cms_installer/drupal_cms_installer.info.yml
+
+	# Recipes must stay as packages (not unpacked), so read-only installs have site templates to offer
+	grep '"drupal/drupal_cms_starter"' composer.json
 }
 
 function drupal_11_assertions {

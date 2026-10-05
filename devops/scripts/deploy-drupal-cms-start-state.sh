@@ -54,8 +54,10 @@ echo "Overlay Drupal CMS"
 # run a php script to update to the Drupal CMS start state
 php /tmp/overlay_drupal_cms.php
 
-# add profiles directory, which did not exist before
-git add web/profiles
+# Commit the installer profile with the start state. web/profiles/contrib/ is
+# gitignored like other Composer-managed contrib code, so force past that rule
+# for this one directory only.
+git add -f web/profiles/contrib/drupal_cms_installer
 
 echo "Apply pre-update changes"
 
