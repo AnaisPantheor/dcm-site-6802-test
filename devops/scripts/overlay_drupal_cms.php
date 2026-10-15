@@ -13,8 +13,10 @@ function downloadStarshotStarterFiles() {
 
   // Put Starshot files in place.
   passthru('composer create-project drupal/cms:^2 --no-cache --no-install ' . $starshotTmp);
-  // Install packages in a separate step, so the site templates stay listed in
-  // composer.json and every new site gets them.
+  // Install in a separate step from create-project. create-project's own
+  // install unpacks any bundled site templates (drupal/core-recipe-unpack),
+  // which removes them from composer.json. This step also installs
+  // drupal/drupal_cms_installer, which is committed below.
   passthru('composer --working-dir=' . escapeshellarg($starshotTmp) . ' install --no-cache');
   // Since web/profiles does not exist, create the full path.
   if (!is_dir(dirname($cmsInstallerPath))) {
