@@ -56,7 +56,7 @@ jobs:
       # masked, and a one-hour token can expire before the last job runs.
       - name: Generate GitHub App token
         id: app-token
-        uses: pantheon-systems/action-generate-github-app-token@347aac8d71d94a47e071734d20323f7717734398 # v2.0.0
+        uses: pantheon-systems/action-generate-github-app-token@26228db66bf2fc407a76e5f6dd54ddf70158583e # v2.1.2
         with:
           secret_name: drupal-composer-managed-app
           gsm_env: prod
@@ -78,7 +78,7 @@ jobs:
 
       - name: Generate GitHub App token
         id: app-token
-        uses: pantheon-systems/action-generate-github-app-token@347aac8d71d94a47e071734d20323f7717734398 # v2.0.0
+        uses: pantheon-systems/action-generate-github-app-token@26228db66bf2fc407a76e5f6dd54ddf70158583e # v2.1.2
         with:
           secret_name: drupal-composer-managed-app
           gsm_env: prod
@@ -98,7 +98,7 @@ jobs:
 
       - name: Generate GitHub App token
         id: app-token
-        uses: pantheon-systems/action-generate-github-app-token@347aac8d71d94a47e071734d20323f7717734398 # v2.0.0
+        uses: pantheon-systems/action-generate-github-app-token@26228db66bf2fc407a76e5f6dd54ddf70158583e # v2.1.2
         with:
           secret_name: drupal-composer-managed-app
           gsm_env: prod
