@@ -21,6 +21,11 @@ $composerJsonContents = file_get_contents("composer.json");
 $composerJson = json_decode($composerJsonContents, TRUE);
 $originalComposerJson = $composerJson;
 
+if ($composerJson["description"] != "Install Drupal 12 with Composer on Pantheon.") {
+  print "Update description to Drupal 12\n";
+  $composerJson["description"] = "Install Drupal 12 with Composer on Pantheon.";
+}
+
 if ($composerJson["require"]["drupal/core-composer-scaffold"] != "^12") {
   print "Update drupal/core-composer-scaffold to ^12\n";
   $composerJson["require"]["drupal/core-composer-scaffold"] = "^12";
