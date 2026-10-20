@@ -46,6 +46,12 @@ if ($composerJson["require"]["drush/drush"] != "^14") {
   $composerJson["require"]["drush/drush"] = "^14";
 }
 
+// Drupal 12 project templates require composer/installers ^2.3.
+if ($composerJson["require"]["composer/installers"] != "^2.3") {
+  print "Update composer/installers to ^2.3\n";
+  $composerJson["require"]["composer/installers"] = "^2.3";
+}
+
 if ($composerJson["require-dev"]["drupal/core-dev"] != "^12") {
   print "Update drupal/core-dev to ^12\n";
   $composerJson["require-dev"]["drupal/core-dev"] = "^12";
