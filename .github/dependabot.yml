@@ -7,6 +7,11 @@ updates:
     directory: "devops/phpunit/"
     schedule:
       interval: daily
+    groups:
+      composer-minor-patch:
+        update-types:
+          - minor
+          - patch
   - package-ecosystem: "github-actions"
     # gh-tf-managed caller workflows — refs are bumped in github-terraform, not here.
     exclude-paths:
@@ -14,3 +19,7 @@ updates:
     directory: "/"
     schedule:
       interval: daily
+    groups:
+      github-actions:
+        patterns:
+          - "*"
