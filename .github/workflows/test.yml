@@ -103,7 +103,7 @@ jobs:
       # sandbox App is enough; nothing here touches the real upstreams.
       - name: Generate GitHub App token
         id: app-token
-        uses: pantheon-systems/action-generate-github-app-token@26228db66bf2fc407a76e5f6dd54ddf70158583e # v2.1.2
+        uses: pantheon-systems/action-generate-github-app-token@cd866b5ab73595450b6cf18654cc9d0d23532549 # v2.1.3
         with:
           secret_name: drupal-composer-managed-app
           gsm_env: sbx
