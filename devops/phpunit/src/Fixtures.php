@@ -26,6 +26,7 @@ trait Fixtures {
 
     try {
       $fs = new Filesystem();
+      @chmod($this->sut . '/web/sites/default', 0755);
       $fs->remove($this->fixtures);
     }
     catch (\Exception $e) {
