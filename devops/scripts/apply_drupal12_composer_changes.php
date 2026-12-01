@@ -26,14 +26,23 @@ if ($composerJson["description"] != "Install Drupal 12 with Composer on Pantheon
   $composerJson["description"] = "Install Drupal 12 with Composer on Pantheon.";
 }
 
-if ($composerJson["require"]["drupal/core-composer-scaffold"] != "^12") {
-  print "Update drupal/core-composer-scaffold to ^12\n";
-  $composerJson["require"]["drupal/core-composer-scaffold"] = "^12";
+// Pre-release packages are requested with a stability flag in the root
+// composer.json, never by setting minimum-stability to "dev".
+// TODO: Drop the flags once Drupal 12 has a stable release.
+if ($composerJson["require"]["drupal/core-composer-scaffold"] != "^12@RC") {
+  print "Update drupal/core-composer-scaffold to ^12@RC\n";
+  $composerJson["require"]["drupal/core-composer-scaffold"] = "^12@RC";
 }
 
-if ($composerJson["require"]["drupal/core-recommended"] != "^12") {
-  print "Update drupal/core-recommended to ^12\n";
-  $composerJson["require"]["drupal/core-recommended"] = "^12";
+if ($composerJson["require"]["drupal/core-recommended"] != "^12@RC") {
+  print "Update drupal/core-recommended to ^12@RC\n";
+  $composerJson["require"]["drupal/core-recommended"] = "^12@RC";
+}
+
+// drupal/core-recommended pins drupal/core, which is also a pre-release.
+if (!isset($composerJson["require"]["drupal/core"]) || $composerJson["require"]["drupal/core"] != "^12@RC") {
+  print "Require drupal/core ^12@RC\n";
+  $composerJson["require"]["drupal/core"] = "^12@RC";
 }
 
 if ($composerJson["require"]["pantheon-systems/drupal-integrations"] != "^12") {
@@ -41,9 +50,24 @@ if ($composerJson["require"]["pantheon-systems/drupal-integrations"] != "^12") {
   $composerJson["require"]["pantheon-systems/drupal-integrations"] = "^12";
 }
 
-if ($composerJson["require"]["drush/drush"] != "^14") {
-  print "Update drush/drush to ^14\n";
-  $composerJson["require"]["drush/drush"] = "^14";
+// The Drush 14.x branch is unsupported and will never be released. Drupal 12
+// sites use it until the platform supports Drush 15 and "dr". Its own
+// dependencies grasmash/yaml-cli and chi-teck/drupal-code-generator only have
+// dev versions, so they must be requested here too.
+// TODO: Replace with Drush 15 once the platform supports "dr".
+if ($composerJson["require"]["drush/drush"] != "14.x-dev") {
+  print "Update drush/drush to 14.x-dev\n";
+  $composerJson["require"]["drush/drush"] = "14.x-dev";
+}
+
+if (!isset($composerJson["require"]["grasmash/yaml-cli"]) || $composerJson["require"]["grasmash/yaml-cli"] != "4.x-dev") {
+  print "Require grasmash/yaml-cli 4.x-dev (needed by drush/drush 14.x-dev)\n";
+  $composerJson["require"]["grasmash/yaml-cli"] = "4.x-dev";
+}
+
+if (!isset($composerJson["require"]["chi-teck/drupal-code-generator"]) || $composerJson["require"]["chi-teck/drupal-code-generator"] != "4.x-dev") {
+  print "Require chi-teck/drupal-code-generator 4.x-dev (needed by drush/drush 14.x-dev)\n";
+  $composerJson["require"]["chi-teck/drupal-code-generator"] = "4.x-dev";
 }
 
 // Drupal 12 project templates require composer/installers ^2.3.
@@ -52,21 +76,14 @@ if ($composerJson["require"]["composer/installers"] != "^2.3") {
   $composerJson["require"]["composer/installers"] = "^2.3";
 }
 
-if ($composerJson["require-dev"]["drupal/core-dev"] != "^12") {
-  print "Update drupal/core-dev to ^12\n";
-  $composerJson["require-dev"]["drupal/core-dev"] = "^12";
+if ($composerJson["require-dev"]["drupal/core-dev"] != "^12@RC") {
+  print "Update drupal/core-dev to ^12@RC\n";
+  $composerJson["require-dev"]["drupal/core-dev"] = "^12@RC";
 }
 
 if ($composerJson["config"]["platform"]["php"] != "8.5.9") {
   print "Update php to 8.5.9\n";
   $composerJson["config"]["platform"]["php"] = "8.5.9";
-}
-
-// TODO: Remove once Drupal 12, pantheon-systems/drupal-integrations, and
-// drush/drush all have stable releases.
-if ($composerJson["minimum-stability"] != "dev") {
-  print "Update minimum-stability to dev\n";
-  $composerJson["minimum-stability"] = "dev";
 }
 
 // Allow symfony/runtime plugin (required by Drupal 11.4+)
