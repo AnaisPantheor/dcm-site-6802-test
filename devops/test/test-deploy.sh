@@ -96,6 +96,9 @@ function run_tests {
 		cd "$WORK_DIR/drupal-composer-managed-sut"
 		git checkout "$INITIAL_BRANCH"
 		git reset --hard "$INITIAL_COMMIT"
+		# "composer update" in an earlier script leaves untracked files (such as recipes/README.txt).
+		# Remove them so the next script starts clean.
+		git clean -fdxq
 
 		# Identify the System Under Test from the current fixture
 		read -r TEST_SCRIPT DRUPAL_UPSTREAM_REPO_RO_REMOTE_URL TEST_ASSERTIONS_FOR_UPSTREAM <<< "$test_values"
@@ -207,12 +210,21 @@ function drupal_12_assertions {
 	# Should require Drupal ^12
 	grep '"drupal/core-recommended": "^12' composer.json
 
-	# Should NOT have a settings.php file that calls Assets::dir, SHOULD include settings.php from within the same directory
-	grep -v 'include \\Pantheon\\Integrations\\Assets::dir() . "/settings.pantheon.php";' web/sites/default/settings.php
-	grep 'include __DIR__ . "/settings.pantheon.php"' web/sites/default/settings.php
+	# Should include settings.pantheon.php from vendor/ and not from the site directory
+	grep 'include \\Pantheon\\Integrations\\Assets::dir() . "/settings.pantheon.php";' web/sites/default/settings.php
+	if grep -q 'include __DIR__ . "/settings.pantheon.php"' web/sites/default/settings.php; then
+		echo "settings.php still includes the scaffolded settings.pantheon.php"
+		exit 1
+	fi
 
-	# Should NOT have a reference to services.pantheon.production.yml in settings.php
-	grep -v 'services.pantheon.production.yml' web/sites/default/settings.php
+	# Should load services.pantheon.production.yml in settings.php
+	grep 'services.pantheon.production.yml' web/sites/default/settings.php
+
+	# Should NOT let drupal-integrations scaffold files
+	if grep -q '"allowed-packages"' composer.json; then
+		echo "composer.json still allows drupal-integrations to scaffold files"
+		exit 1
+	fi
 }
 
 function drupal_10_assertions {

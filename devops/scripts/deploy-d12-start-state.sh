@@ -52,6 +52,13 @@ php /tmp/apply_drupal12_composer_changes.php
 # apply transformations coded into our pre-update-cmd script
 composer run-script pre-update-cmd
 
+# Run a full 'composer update' so the Pantheon integrations are installed and
+# can be loaded, then stop scaffolding their files and include the Pantheon
+# settings from vendor/ instead. Exit if settings.php was not changed, so that
+# a start state without the Pantheon settings is never pushed.
+composer update
+php -r 'include "vendor/autoload.php"; if (!\Pantheon\Integrations\Utils::useSettingsFromVendor("web/sites/default")) { fwrite(STDERR, "web/sites/default/settings.php was not changed\n"); exit(1); } \Pantheon\Integrations\Utils::removePantheonScaffolding("composer.json");'
+
 git config user.email "bot@getpantheon.com"
 git config user.name "Pantheon Automation"
 
