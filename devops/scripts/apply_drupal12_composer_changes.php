@@ -61,10 +61,10 @@ if (!isset($composerJson["require"]["chi-teck/drupal-code-generator"]) || $compo
   $composerJson["require"]["chi-teck/drupal-code-generator"] = "4.x-dev";
 }
 
-// Drupal 12 project templates require composer/installers ^2.3.
-if ($composerJson["require"]["composer/installers"] != "^2.3") {
-  print "Update composer/installers to ^2.3\n";
-  $composerJson["require"]["composer/installers"] = "^2.3";
+// composer/installers 2.4.0 fixes GHSA-cq4x-wmwc-7frq; Drupal 12 project templates require ^2.3.
+if ($composerJson["require"]["composer/installers"] != "^2.4") {
+  print "Update composer/installers to ^2.4\n";
+  $composerJson["require"]["composer/installers"] = "^2.4";
 }
 
 if ($composerJson["require-dev"]["drupal/core-dev"] != "^12") {

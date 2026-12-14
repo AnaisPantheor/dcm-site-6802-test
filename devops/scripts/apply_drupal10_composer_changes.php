@@ -10,6 +10,12 @@ $composerJsonContents = file_get_contents("composer.json");
 $composerJson = json_decode($composerJsonContents, TRUE);
 $originalComposerJson = $composerJson;
 
+// composer/installers 2.4.0 fixes GHSA-cq4x-wmwc-7frq.
+if ($composerJson["require"]["composer/installers"] != "^2.4") {
+  print "Update composer/installers to ^2.4\n";
+  $composerJson["require"]["composer/installers"] = "^2.4";
+}
+
 // D10 versions
 if ($composerJson["require"]["drupal/core-composer-scaffold"] != "^10") {
   print "Update drupal/core-composer-scaffold to ^10\n";
